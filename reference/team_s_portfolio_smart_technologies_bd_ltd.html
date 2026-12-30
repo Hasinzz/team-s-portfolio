@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team S | Corsair & BLUETTI — Smart Technologies (BD) Ltd.</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Config for Custom Colors & Fonts -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0a0e17',
+            cardbg: '#131926',
+            bluetti: '#00A8FF',
+            corsair: '#FFE600',
+          },
+          fontFamily: {
+            sans: ['"Inter"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0a0e17;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Ambient Glows */
+    .glow-blue {
+      background: radial-gradient(circle, rgba(0, 168, 255, 0.14) 0%, rgba(10, 14, 23, 0) 70%);
+    }
+    .glow-yellow {
+      background: radial-gradient(circle, rgba(255, 230, 0, 0.11) 0%, rgba(10, 14, 23, 0) 70%);
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(19, 25, 38, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+    }
+    .glass-card-blue:hover {
+      border-color: rgba(0, 168, 255, 0.45);
+      box-shadow: 0 12px 32px -12px rgba(0, 168, 255, 0.22);
+    }
+    .glass-card-yellow:hover {
+      border-color: rgba(255, 230, 0, 0.45);
+      box-shadow: 0 12px 32px -12px rgba(255, 230, 0, 0.18);
+    }
+    .glass-card-lead:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 16px 40px -12px rgba(0, 168, 255, 0.15), 0 16px 40px -12px rgba(255, 230, 0, 0.1);
+    }
+
+    /* Dual Gradient Text */
+    .text-dual-gradient {
+      background: linear-gradient(90deg, #FFE600 0%, #FFFFFF 50%, #00A8FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Subtle Tech Grid Overlay */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Smooth Filter Transitions */
+    .team-item {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .team-item.hidden-card {
+      display: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-bluetti/30 selection:text-white">
+
+  <!-- Background Ambient Layers -->
+  <div class="fixed inset-0 bg-grid pointer-events-none z-0"></div>
+  <div class="fixed top-[-120px] left-[-120px] w-[520px] h-[520px] glow-yellow pointer-events-none z-0"></div>
+  <div class="fixed top-[10%] right-[-140px] w-[560px] h-[560px] glow-blue pointer-events-none z-0"></div>
+
+  <!-- Navigation Bar -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#0a0e17]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+
+        <!-- Logo / Branding -->
+        <a href="#overview" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-corsair via-slate-200 to-bluetti p-[1.5px] shadow-lg">
+            <div class="w-full h-full bg-[#0a0e17] rounded-[10px] flex items-center justify-center">
+              <span class="font-display font-extrabold text-lg tracking-tight text-white group-hover:scale-105 transition-transform">S</span>
+            </div>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="font-display font-bold text-lg text-white tracking-tight">Team <span class="text-bluetti">S</span></span>
+            <span class="text-[11px] font-medium text-slate-400 tracking-wide uppercase">Smart Technologies (BD)</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <a href="#overview" class="hover:text-white transition-colors">Overview</a>
+          <a href="#team" class="hover:text-white transition-colors">Team</a>
+          <a href="#portfolios" class="hover:text-white transition-colors">Brand Portfolios</a>
+          <a href="#initiatives" class="hover:text-white transition-colors">Initiatives</a>
+          <a href="#contact" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white transition-all">
+            Contact
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button
+          id="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 transition-colors"
+        >
+          <svg id="icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+          <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0d121d]/95 backdrop-blur-xl px-4 py-4 space-y-2">
+      <a href="#overview" class="mobile-nav-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Overview</a>
+      <a href="#team" class="mobile-nav-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Team</a>
+      <a href="#portfolios" class="mobile-nav-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Brand Portfolios</a>
+      <a href="#initiatives" class="mobile-nav-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Initiatives</a>
+      <a href="#contact" class="mobile-nav-link block px-4 py-3 rounded-xl bg-bluetti/20 text-bluetti border border-bluetti/30 font-semibold text-center mt-2">Contact</a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- 1. Hero Section -->
+    <section id="overview" class="pt-16 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="text-center max-w-4xl mx-auto">
+
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm font-medium text-slate-300 mb-6 sm:mb-8">
+          <span class="w-2 h-2 rounded-full bg-corsair"></span>
+          <span>Smart Technologies (BD) Ltd.</span>
+          <span class="w-2 h-2 rounded-full bg-bluetti"></span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.12] mb-6">
+          Team S — Driving <span class="text-dual-gradient">Corsair &amp; BLUETTI</span> in Bangladesh
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="text-base sm:text-lg lg:text-xl text-slate-400 leading-relaxed max-w-2xl mx-auto mb-10">
+          End-to-end product management, market expansion, dealer enablement, and brand growth across high-performance PC hardware and portable energy storage.
+        </p>
+
+        <!-- Dual CTAs -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14 sm:mb-16">
+          <a href="#team" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white text-[#0a0e17] font-display font-bold text-sm sm:text-base hover:bg-slate-200 transition-all shadow-lg shadow-white/10">
+            Meet Team S
+          </a>
+          <a href="#portfolios" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#131926] border border-white/15 text-white font-display font-semibold text-sm sm:text-base hover:border-bluetti/60 hover:bg-bluetti/10 transition-all">
+            Explore Portfolios
+          </a>
+        </div>
+
+        <!-- Stat Counters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-3xl mx-auto">
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-1">2</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Global Brands</div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="font-display font-extrabold text-3xl sm:text-4xl text-bluetti mb-1">6</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Core Specialists</div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-corsair mb-1 pt-1">Nationwide</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Dealer Network</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. Team Structure & Leadership -->
+    <section id="team" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-bluetti">Team Structure &amp; Leadership</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">The People Behind Team S</h2>
+          <p class="text-slate-400 mt-2 max-w-xl text-sm sm:text-base">
+            A cross-functional product management division executing strategy, channel enablement, and brand growth.
+          </p>
+        </div>
+
+        <!-- Interactive Filter Tabs -->
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter team members">
+          <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-white text-[#0a0e17] transition-all">
+            All
+          </button>
+          <button data-filter="leadership" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10 transition-all">
+            Leadership
+          </button>
+          <button data-filter="corsair" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 border border-white/10 hover:border-corsair/50 hover:text-corsair transition-all">
+            Corsair
+          </button>
+          <button data-filter="bluetti" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 border border-white/10 hover:border-bluetti/50 hover:text-bluetti transition-all">
+            BLUETTI
+          </button>
+        </div>
+      </div>
+
+      <!-- Team Lead Spotlight Card -->
+      <div class="team-item mb-8" data-category="leadership corsair bluetti">
+        <div class="glass-card glass-card-lead rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-corsair via-white to-bluetti"></div>
+          <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
+            <!-- Avatar -->
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-corsair/25 via-slate-700/40 to-bluetti/25 border border-white/20 flex items-center justify-center shrink-0">
+              <span class="font-display font-extrabold text-2xl sm:text-3xl text-white">SK</span>
+            </div>
+            <!-- Info -->
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white border border-white/20">Team Lead</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-corsair/15 text-corsair border border-corsair/30">Corsair</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-bluetti/15 text-bluetti border border-bluetti/30">BLUETTI</span>
+              </div>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">Sabbir Karim</h3>
+              <p class="text-sm sm:text-base font-medium text-slate-300 mt-0.5">Senior Manager — Product Management</p>
+              <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed max-w-3xl">
+                Overall division strategy, brand partnerships, commercial targets, and cross-brand growth across Corsair and BLUETTI in Bangladesh.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Members Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Mainul Hasan Tuhin (Corsair) -->
+        <div class="team-item glass-card glass-card-yellow rounded-2xl p-6 flex flex-col justify-between" data-category="corsair">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-corsair/15 border border-corsair/35 flex items-center justify-center shrink-0">
+                <span class="font-display font-extrabold text-lg text-corsair">MT</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-corsair/15 text-corsair border border-corsair/30">Corsair</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Mainul Hasan Tuhin</h3>
+            <p class="text-sm font-medium text-corsair/90 mt-0.5">Assistant Manager</p>
+            <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+              Product strategy, channel &amp; dealer management, and PC component market expansion.
+            </p>
+          </div>
+        </div>
+
+        <!-- Mahamudul Hasan Rohan (Corsair) -->
+        <div class="team-item glass-card glass-card-yellow rounded-2xl p-6 flex flex-col justify-between" data-category="corsair">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-corsair/15 border border-corsair/35 flex items-center justify-center shrink-0">
+                <span class="font-display font-extrabold text-lg text-corsair">MR</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-corsair/15 text-corsair border border-corsair/30">Corsair</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Mahamudul Hasan Rohan</h3>
+            <p class="text-sm font-medium text-corsair/90 mt-0.5">Assistant Manager</p>
+            <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+              Campaign execution, retail enablement, inventory planning, and partner relations.
+            </p>
+          </div>
+        </div>
+
+        <!-- Hasin Saleh (Corsair) -->
+        <div class="team-item glass-card glass-card-yellow rounded-2xl p-6 flex flex-col justify-between" data-category="corsair">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-corsair/15 border border-corsair/35 flex items-center justify-center shrink-0">
+                <span class="font-display font-extrabold text-lg text-corsair">HS</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-corsair/15 text-corsair border border-corsair/30">Corsair</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Hasin Saleh</h3>
+            <p class="text-sm font-medium text-corsair/90 mt-0.5">Senior Executive</p>
+            <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+              Operational execution, e-commerce placement, marketing coordination, and sales support.
+            </p>
+          </div>
+        </div>
+
+        <!-- Naim Shahriar (BLUETTI) -->
+        <div class="team-item glass-card glass-card-blue rounded-2xl p-6 flex flex-col justify-between" data-category="bluetti">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-bluetti/15 border border-bluetti/35 flex items-center justify-center shrink-0">
+                <span class="font-display font-extrabold text-lg text-bluetti">NS</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-bluetti/15 text-bluetti border border-bluetti/30">BLUETTI</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Naim Shahriar</h3>
+            <p class="text-sm font-medium text-bluetti/90 mt-0.5">Assistant Manager</p>
+            <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+              Portable power station portfolio strategy, B2B/B2C channel development, and pricing.
+            </p>
+          </div>
+        </div>
+
+        <!-- Shoeb Mahmood (BLUETTI) -->
+        <div class="team-item glass-card glass-card-blue rounded-2xl p-6 flex flex-col justify-between" data-category="bluetti">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="w-14 h-14 rounded-2xl bg-bluetti/15 border border-bluetti/35 flex items-center justify-center shrink-0">
+                <span class="font-display font-extrabold text-lg text-bluetti">SM</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-bluetti/15 text-bluetti border border-bluetti/30">BLUETTI</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white">Shoeb Mahmood</h3>
+            <p class="text-sm font-medium text-bluetti/90 mt-0.5">Senior Executive</p>
+            <p class="text-slate-400 text-sm mt-3 leading-relaxed">
+              Product marketing, technical enablement, digital tools, and customer experience workflows.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. Brand Portfolios Section -->
+    <section id="portfolios" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/5">
+      <div class="mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-corsair">Brand Portfolios</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Two Flagship Ecosystems</h2>
+        <p class="text-slate-400 mt-2 max-w-2xl text-sm sm:text-base">
+          Dedicated squads delivering localized go-to-market execution, technical support, and channel expansion.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <!-- BLUETTI Bangladesh Card -->
+        <div class="glass-card glass-card-blue rounded-3xl p-7 sm:p-9 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-bluetti"></div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-bluetti">Portable Energy Storage</span>
+                <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">BLUETTI Bangladesh</h3>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-bluetti/15 text-bluetti border border-bluetti/30">@bluettibd</span>
+            </div>
+
+            <p class="text-sm text-slate-300 mb-6">
+              <span class="text-slate-400">Managed by:</span> <strong class="text-white">Naim Shahriar</strong> &amp; <strong class="text-white">Shoeb Mahmood</strong>
+            </p>
+
+            <!-- Core Product Lineup Chips -->
+            <div class="mb-8">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Core Product Lineup</h4>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-lg bg-bluetti/10 border border-bluetti/25 text-xs font-medium text-sky-100">Elite 10 (200W / 128Wh)</span>
+                <span class="px-3 py-1.5 rounded-lg bg-bluetti/10 border border-bluetti/25 text-xs font-medium text-sky-100">AC50P (700W / 504Wh)</span>
+                <span class="px-3 py-1.5 rounded-lg bg-bluetti/10 border border-bluetti/25 text-xs font-medium text-sky-100">AC180P (1,800W / 1,440Wh)</span>
+                <span class="px-3 py-1.5 rounded-lg bg-bluetti/10 border border-bluetti/25 text-xs font-medium text-sky-100">AC200PL (2,400W / 2,304Wh)</span>
+                <span class="px-3 py-1.5 rounded-lg bg-bluetti/10 border border-bluetti/25 text-xs font-medium text-sky-100">Home Star 3 (2,000W / 3,014.4Wh)</span>
+              </div>
+            </div>
+
+            <!-- Key Initiatives -->
+            <div id="initiatives">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Key Initiatives</h4>
+              <ul class="space-y-3 text-sm text-slate-300">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-bluetti shrink-0"></span>
+                  <span><strong class="text-white">BLUETTI BD Load Calculator:</strong> Interactive appliance sizing tool matching household loads to the right power station.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-bluetti shrink-0"></span>
+                  <span><strong class="text-white">Localized Load-Shedding Market Survey &amp; Sizing Engine:</strong> Bilingual demand insights driving smarter recommendations.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-bluetti shrink-0"></span>
+                  <span><strong class="text-white">Automated QR Installation Registration:</strong> Co-branded customer service workflow with <span class="text-white font-medium">1000FiX Service Ltd.</span></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-bluetti shrink-0"></span>
+                  <span><strong class="text-white">Official Social Channels:</strong> Localized lifestyle and backup-power content via <span class="text-bluetti">@bluettibd</span>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10">
+            <a
+              href="https://bluetti-bd-load-calculator.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 rounded-xl bg-bluetti text-[#0a0e17] font-display font-bold text-sm hover:bg-sky-400 transition-colors"
+            >
+              <span>Launch BLUETTI BD Load Calculator</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Corsair Bangladesh Card -->
+        <div class="glass-card glass-card-yellow rounded-3xl p-7 sm:p-9 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-corsair"></div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-corsair">PC Hardware &amp; Gaming</span>
+                <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Corsair Bangladesh</h3>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-corsair/15 text-corsair border border-corsair/30">Enthusiast Tech</span>
+            </div>
+
+            <p class="text-sm text-slate-300 mb-6">
+              <span class="text-slate-400">Managed by:</span> <strong class="text-white">Mainul Hasan Tuhin</strong>, <strong class="text-white">Mahamudul Hasan Rohan</strong> &amp; <strong class="text-white">Hasin Saleh</strong>
+            </p>
+
+            <!-- Core Focus -->
+            <div class="mb-8">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Core Focus</h4>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed p-4 rounded-2xl bg-corsair/5 border border-corsair/20">
+                High-performance PC hardware, gaming peripherals, and enthusiast build ecosystems across Bangladesh.
+              </p>
+            </div>
+
+            <!-- Key Pillars -->
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Key Pillars</h4>
+              <ul class="space-y-4 text-sm text-slate-300">
+                <li class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-corsair/15 border border-corsair/30 flex items-center justify-center shrink-0 text-corsair font-bold text-xs">01</div>
+                  <div>
+                    <strong class="text-white block">Channel &amp; Retail Expansion</strong>
+                    <span class="text-slate-400">Strengthening nationwide relationships with authorized dealers, PC builders, and e-commerce platforms.</span>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-corsair/15 border border-corsair/30 flex items-center justify-center shrink-0 text-corsair font-bold text-xs">02</div>
+                  <div>
+                    <strong class="text-white block">Community &amp; Brand Advocacy</strong>
+                    <span class="text-slate-400">Driving brand visibility and engagement among gamers, content creators, and PC enthusiasts.</span>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-corsair/15 border border-corsair/30 flex items-center justify-center shrink-0 text-corsair font-bold text-xs">03</div>
+                  <div>
+                    <strong class="text-white block">Commercial Execution &amp; Launch Campaigns</strong>
+                    <span class="text-slate-400">Managing product availability, strategic inventory planning, and competitive market positioning.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10">
+            <a
+              href="#team"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 rounded-xl bg-corsair/15 border border-corsair/40 text-corsair font-display font-bold text-sm hover:bg-corsair hover:text-[#0a0e17] transition-colors"
+            >
+              <span>Connect with Team Corsair</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 4. Footer / Contact -->
+  <footer id="contact" class="relative z-10 border-t border-white/10 bg-[#080b12]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+
+        <!-- Brand Column -->
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-corsair to-bluetti p-[1.5px]">
+              <div class="w-full h-full bg-[#080b12] rounded-[10px] flex items-center justify-center">
+                <span class="font-display font-extrabold text-base text-white">S</span>
+              </div>
+            </div>
+            <span class="font-display font-bold text-xl text-white">Team <span class="text-bluetti">S</span></span>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Smart Technologies (BD) Ltd.<br />
+            Dhaka, Bangladesh
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Quick Links</h4>
+          <ul class="space-y-2.5 text-sm text-slate-300">
+            <li><a href="#overview" class="hover:text-white transition-colors">Overview</a></li>
+            <li><a href="#team" class="hover:text-white transition-colors">Team Structure</a></li>
+            <li><a href="#portfolios" class="hover:text-white transition-colors">Brand Portfolios</a></li>
+            <li>
+              <a href="https://bluetti-bd-load-calculator.netlify.app/" target="_blank" rel="noopener noreferrer" class="text-bluetti hover:underline">
+                BLUETTI BD Load Calculator ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Official Channels -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Official Channels</h4>
+          <div class="flex flex-wrap gap-3">
+            <a
+              href="https://www.facebook.com/bluettibd"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-medium text-slate-200 hover:border-bluetti/50 hover:text-bluetti transition-all"
+            >
+              Facebook @bluettibd
+            </a>
+            <a
+              href="https://www.instagram.com/bluettibd"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-sm font-medium text-slate-200 hover:border-bluetti/50 hover:text-bluetti transition-all"
+            >
+              Instagram @bluettibd
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>Copyright © 2026 Team S — Smart Technologies (BD) Ltd.</p>
+        <p>Authorized Distributor of Corsair &amp; BLUETTI in Bangladesh</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('icon-open');
+    const iconClose = document.getElementById('icon-close');
+    const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+    function toggleMobileMenu() {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      iconOpen.classList.toggle('hidden', !isHidden);
+      iconClose.classList.toggle('hidden', isHidden);
+    }
+
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      });
+    });
+
+    // Team Filter Tabs
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const teamItems = document.querySelectorAll('.team-item');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+
+        // Update active button styles
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-white', 'text-[#0a0e17]', 'border-transparent');
+          b.classList.add('bg-white/5', 'text-slate-300', 'border', 'border-white/10');
+        });
+        btn.classList.remove('bg-white/5', 'text-slate-300', 'border-white/10');
+        btn.classList.add('bg-white', 'text-[#0a0e17]');
+
+        // Filter team cards
+        teamItems.forEach(item => {
+          const categories = item.getAttribute('data-category').split(' ');
+          if (filter === 'all' || categories.includes(filter)) {
+            item.classList.remove('hidden-card');
+          } else {
+            item.classList.add('hidden-card');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
