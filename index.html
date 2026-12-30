@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0e17" />
+    <meta
+      name="description"
+      content="Team S — the Corsair and BLUETTI product management team at Smart Technologies (BD) Ltd."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Team S | Smart Technologies (BD) Ltd.</title>
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('team-s-theme')
+          if (saved === 'dark') document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

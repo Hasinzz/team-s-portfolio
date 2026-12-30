@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+/* Enable class-based dark mode via `.dark` on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens — Team S
+ * Brand colours are taken from the reference HTML.
+ * The "-ink" variants are darker, WCAG-AA readable versions for text on light backgrounds.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-obsidian: #0a0e17;
+  --color-charcoal: #131926;
+  --color-charcoal-soft: #1c2433;
+  --color-surface: #f1f5fb;
+
+  --color-corsair: #ffe600;
+  --color-corsair-ink: #7a6500;
+
+  --color-bluetti: #00a8ff;
+  --color-bluetti-ink: #0369a1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface font-sans text-slate-800 antialiased transition-colors duration-200 dark:bg-obsidian dark:text-slate-100;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-bluetti;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Page width container used by every section */
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/* Subtle technical grid used on dark sections */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Subtle delicate light-mode brand tint wash (avoids flat raw white) */
+@utility bg-section-tint {
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 0%, rgb(0 168 255 / 0.09), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 92% 100%, rgb(255 230 0 / 0.11), transparent 70%),
+    linear-gradient(180deg, #eef4fc 0%, #f5f8fd 50%, #eff5fb 100%);
+}
+
+@utility bg-section-soft {
+  background:
+    radial-gradient(ellipse 55% 50% at 88% 10%, rgb(0 168 255 / 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 12% 95%, rgb(255 215 0 / 0.09), transparent 70%),
+    linear-gradient(180deg, #f6f9fe 0%, #edf3fb 100%);
+}
+
+/* Yellow → white → blue text gradient for the Team S identity */
+@utility text-dual-gradient {
+  background: linear-gradient(90deg, #ffe600 0%, #ffffff 50%, #00a8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft brand glows behind dark hero sections */
+@utility glow-corsair {
+  background: radial-gradient(circle, rgb(255 230 0 / 0.14) 0%, transparent 70%);
+}
+
+@utility glow-bluetti {
+  background: radial-gradient(circle, rgb(0 168 255 / 0.16) 0%, transparent 70%);
+}

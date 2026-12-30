@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+dist-ssr/
+
+# Environment files — NEVER commit real credentials
+.env
+.env.*
+!.env.example
+
+# Supabase local/CLI artefacts
+supabase/.temp/
+supabase/.branches/
+
+# Any filled-in admin scripts containing real emails
+supabase/admin/*.local.sql
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.local
