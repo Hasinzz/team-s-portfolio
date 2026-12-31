@@ -288,3 +288,58 @@
 .rgb-line-hiksemi {
   background-image: linear-gradient(90deg, #ff1e2d 0%, #dc2626 35%, #fecaca 50%, #dc2626 65%, #ff1e2d 100%);
 }
+
+/* Slow drifting aurora wash behind the frosted-glass navbar */
+@keyframes aurora-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.nav-aurora {
+  background-size: 240% 240%;
+  animation: aurora-drift 12s ease-in-out infinite alternate;
+}
+
+.nav-aurora-team {
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 230, 0, 0.13) 0%,
+    rgba(0, 168, 255, 0.16) 35%,
+    rgba(139, 92, 246, 0.14) 68%,
+    rgba(255, 30, 45, 0.13) 100%
+  );
+}
+
+.nav-aurora-corsair {
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 230, 0, 0.18) 0%,
+    rgba(245, 158, 11, 0.12) 45%,
+    rgba(255, 255, 255, 0.08) 75%,
+    rgba(255, 230, 0, 0.15) 100%
+  );
+}
+
+.nav-aurora-bluetti {
+  background-image: linear-gradient(
+    105deg,
+    rgba(0, 168, 255, 0.2) 0%,
+    rgba(37, 99, 235, 0.14) 50%,
+    rgba(186, 230, 253, 0.1) 80%,
+    rgba(0, 168, 255, 0.18) 100%
+  );
+}
+
+.nav-aurora-hiksemi {
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 30, 45, 0.2) 0%,
+    rgba(220, 38, 38, 0.14) 50%,
+    rgba(254, 202, 202, 0.08) 80%,
+    rgba(255, 30, 45, 0.18) 100%
+  );
+}
