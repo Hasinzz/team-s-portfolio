@@ -4,7 +4,7 @@ export async function getPublishedAchievements({ brandId = null, featuredOnly = 
   let query = supabase
     .from('achievements')
     .select(`
-      id, slug, title, description, brand_id, achieved_on, image_path,
+      id, slug, title, description, brand_id, achieved_on, image_path, gallery_paths,
       measurable_outcome, outcome_verified, is_featured, sort_order,
       brand:brands ( id, slug, name, theme ),
       contributors:achievement_members (

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Images, Plus, Star, Trash2, Upload } from 'lucide-react'
 import useDocumentTitle from '../../hooks/useDocumentTitle'
 import useQuery from '../../hooks/useQuery'
 import {
@@ -9,11 +9,10 @@ import {
   slugify,
   updateRecord,
 } from '../../services/adminService'
-import { getPublicMediaUrl } from '../../lib/storage'
+import { getPublicMediaUrl, uploadPublicMedia } from '../../lib/storage'
 import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import StatusBadge from '../../components/admin/StatusBadge'
-import ImageUploader from '../../components/admin/ImageUploader'
 import ManagementApprovalPanel from '../../components/admin/ManagementApprovalPanel'
 import HistoryDrawer from '../../components/admin/HistoryDrawer'
 
@@ -24,6 +23,7 @@ const EMPTY = {
   brand_id: '',
   achieved_on: '',
   image_path: '',
+  gallery_paths: [],
   measurable_outcome: '',
   outcome_verified: false,
   is_featured: false,
@@ -47,6 +47,7 @@ export default function AchievementsAdminPage() {
   useDocumentTitle('Admin · Achievements')
   const { data, loading, error, refetch } = useQuery(fetchData, [])
   const [editing, setEditing] = useState(null)
+  const [uploadingPhotos, setUploadingPhotos] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saveOk, setSaveOk] = useState('')
@@ -67,6 +68,7 @@ export default function AchievementsAdminPage() {
       brand_id: editing.brand_id || null,
       achieved_on: editing.achieved_on || null,
       image_path: editing.image_path || null,
+      gallery_paths: Array.isArray(editing.gallery_paths) ? editing.gallery_paths : [],
       measurable_outcome: editing.measurable_outcome?.trim() || null,
       outcome_verified: Boolean(editing.outcome_verified),
       is_featured: Boolean(editing.is_featured),
@@ -78,7 +80,13 @@ export default function AchievementsAdminPage() {
       const saved = editing.id
         ? await updateRecord('achievements', editing.id, payload)
         : await insertRecord('achievements', payload)
-      setEditing({ ...saved, brand_id: saved.brand_id || '', achieved_on: saved.achieved_on || '' })
+      setEditing({
+        ...saved,
+        brand_id: saved.brand_id || '',
+        achieved_on: saved.achieved_on || '',
+        image_path: saved.image_path || '',
+        gallery_paths: Array.isArray(saved.gallery_paths) ? saved.gallery_paths : [],
+      })
       setSaveOk('Achievement saved.')
       refetch()
     } catch (err) {
@@ -126,14 +134,132 @@ export default function AchievementsAdminPage() {
             </div>
           )}
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-            <ImageUploader
-              label="Achievement Picture"
-              folder="achievements"
-              value={editing.image_path || ''}
-              onChange={(image_path) => setEditing((prev) => ({ ...prev, image_path }))}
-              helper="Upload a photo, certificate, or event picture for this achievement (JPEG, PNG, or WebP, max 3 MB)."
-            />
+          {/* Multi-photo post uploader (group photos, event pictures, landscape post format) */}
+          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/80 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <Images className="h-4 w-4 text-bluetti-ink" aria-hidden="true" />
+                  <span>Achievement Photos (Multiple Upload · Post / Group Photo Format)</span>
+                </label>
+                <p className="mt-1 text-xs text-slate-500">
+                  Select one or multiple photos at once (JPEG, PNG, or WebP, max 3 MB each). Displayed
+                  as widescreen post images with a full-size gallery viewer.
+                </p>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-obsidian px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-charcoal-soft">
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{uploadingPhotos ? 'Uploading…' : 'Upload Photos'}</span>
+                <input
+                  type="file"
+                  multiple
+                  disabled={uploadingPhotos}
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files || [])
+                    if (files.length === 0) return
+                    setSaveError('')
+                    setUploadingPhotos(true)
+                    try {
+                      const uploaded = []
+                      for (const file of files) {
+                        const path = await uploadPublicMedia('achievements', file)
+                        uploaded.push(path)
+                      }
+                      setEditing((prev) => {
+                        const existing = [
+                          ...(prev.image_path ? [prev.image_path] : []),
+                          ...(Array.isArray(prev.gallery_paths) ? prev.gallery_paths : []),
+                        ]
+                        const combined = Array.from(new Set([...existing, ...uploaded]))
+                        return {
+                          ...prev,
+                          image_path: combined[0] || '',
+                          gallery_paths: combined.slice(1),
+                        }
+                      })
+                    } catch (err) {
+                      setSaveError(err?.message || 'Unable to upload photos.')
+                    } finally {
+                      setUploadingPhotos(false)
+                      e.target.value = ''
+                    }
+                  }}
+                />
+              </label>
+            </div>
+
+            {(() => {
+              const allPhotos = Array.from(
+                new Set([
+                  ...(editing.image_path ? [editing.image_path] : []),
+                  ...(Array.isArray(editing.gallery_paths) ? editing.gallery_paths : []),
+                ]),
+              )
+              if (allPhotos.length === 0) {
+                return (
+                  <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-xs text-slate-400">
+                    No photos uploaded yet — click &ldquo;Upload Photos&rdquo; to add group or event pictures
+                  </div>
+                )
+              }
+              return (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {allPhotos.map((path, idx) => {
+                    const isCover = idx === 0
+                    return (
+                      <div
+                        key={path}
+                        className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                      >
+                        <img
+                          src={getPublicMediaUrl(path)}
+                          alt={`Achievement photo ${idx + 1}`}
+                          className="aspect-[16/10] w-full object-cover"
+                        />
+                        <div className="flex items-center justify-between gap-2 px-2.5 py-2 text-[11px]">
+                          {isCover ? (
+                            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                              <Star className="h-3 w-3 fill-emerald-600" /> Cover Photo
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const rest = allPhotos.filter((p) => p !== path)
+                                setEditing((prev) => ({
+                                  ...prev,
+                                  image_path: path,
+                                  gallery_paths: rest,
+                                }))
+                              }}
+                              className="font-semibold text-bluetti-ink hover:underline"
+                            >
+                              Set as cover
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const remaining = allPhotos.filter((p) => p !== path)
+                              setEditing((prev) => ({
+                                ...prev,
+                                image_path: remaining[0] || '',
+                                gallery_paths: remaining.slice(1),
+                              }))
+                            }}
+                            className="inline-flex items-center gap-1 font-semibold text-red-600 hover:underline"
+                          >
+                            <Trash2 className="h-3 w-3" /> Remove
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )
+            })()}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -369,6 +495,7 @@ export default function AchievementsAdminPage() {
                           brand_id: item.brand_id || '',
                           achieved_on: item.achieved_on || '',
                           image_path: item.image_path || '',
+                          gallery_paths: Array.isArray(item.gallery_paths) ? item.gallery_paths : [],
                         })
                       }}
                       className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
