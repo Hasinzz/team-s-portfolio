@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Building2, Globe, Mail, MapPin, Phone } from 
 import useDocumentTitle from '../../hooks/useDocumentTitle'
 import useSiteSettings from '../../hooks/useSiteSettings'
 import Badge from '../../components/ui/Badge'
+import { RgbDivider } from '../../components/ui/RgbBorder'
 
 export default function ContactPage() {
   useDocumentTitle('Contact')
@@ -27,7 +28,7 @@ export default function ContactPage() {
               'For official partnership, dealer, or brand inquiries regarding Corsair and BLUETTI in Bangladesh, please reach out through our official channels.'}
           </p>
         </div>
-        <div className="h-1 w-full bg-gradient-to-r from-corsair via-sky-300 to-bluetti" />
+        <RgbDivider variant="team" />
       </section>
 
       <section className="bg-section-tint py-14 sm:py-20 dark:bg-obsidian dark:bg-none">
@@ -53,7 +54,7 @@ export default function ContactPage() {
                       {contact.company_name || 'Smart Technologies (BD) Ltd.'}
                     </dd>
                     <dd className="text-slate-600 dark:text-slate-400">
-                      {contact.division || 'Team S (Corsair & BLUETTI Division)'}
+                      {contact.division || 'Team S (Corsair, BLUETTI & Hiksemi Division)'}
                     </dd>
                     {footer.distributor_statement && (
                       <dd className="mt-1 text-xs font-medium text-bluetti-ink dark:text-bluetti">
@@ -182,10 +183,17 @@ export default function ContactPage() {
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <Link
-                    to="/initiatives"
+                    to="/brands/hiksemi"
+                    className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-hiksemi-ink hover:bg-red-100 dark:border-hiksemi/35 dark:bg-hiksemi/15 dark:text-hiksemi"
+                  >
+                    <span>Hiksemi</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/principals"
                     className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 hover:border-slate-300 dark:border-white/10 dark:bg-obsidian dark:text-slate-200"
                   >
-                    <span>Initiatives</span>
+                    <span>Principal Team</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>

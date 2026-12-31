@@ -2,18 +2,18 @@ import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import Logo from '../ui/Logo'
+import { RgbDivider } from '../ui/RgbBorder'
 import useTheme from '../../hooks/useTheme'
 import { CONTACT_NAV, PUBLIC_NAV } from './navigation'
 
 const linkClass = ({ isActive }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+  `rounded-lg px-2.5 py-2 text-xs font-medium transition-colors xl:text-sm ${
     isActive ? 'text-white bg-white/10' : 'text-slate-300 hover:text-white hover:bg-white/5'
   }`
 
 export default function Navbar() {
   const { pathname } = useLocation()
   const { theme, toggleTheme } = useTheme()
-  // The menu remembers which page it was opened on, so it closes automatically on navigation.
   const [openOn, setOpenOn] = useState(null)
   const open = openOn === pathname
   const close = () => setOpenOn(null)
@@ -21,11 +21,11 @@ export default function Navbar() {
   const isDark = theme === 'dark'
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-obsidian/92 backdrop-blur-md">
+    <header className="sticky top-0 z-50 bg-obsidian/92 backdrop-blur-md">
       <div className="container-page flex h-16 items-center justify-between sm:h-20">
         <Logo tone="dark" />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
           {PUBLIC_NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
               {item.label}
@@ -54,13 +54,13 @@ export default function Navbar() {
 
           <NavLink
             to={CONTACT_NAV.to}
-            className="ml-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+            className="ml-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 xl:text-sm"
           >
             {CONTACT_NAV.label}
           </NavLink>
         </nav>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
           <button
             type="button"
             onClick={toggleTheme}
@@ -86,11 +86,14 @@ export default function Navbar() {
         </div>
       </div>
 
+      {/* Moving RGB hairline under navbar */}
+      <RgbDivider variant="team" />
+
       {open && (
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="space-y-1 border-t border-white/10 bg-charcoal px-4 py-4 lg:hidden"
+          className="space-y-1 border-b border-white/10 bg-charcoal px-4 py-4 xl:hidden"
         >
           {[...PUBLIC_NAV, CONTACT_NAV].map((item) => (
             <NavLink

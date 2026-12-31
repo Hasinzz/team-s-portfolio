@@ -103,3 +103,30 @@ export async function upsertSiteSetting(key, value, isPublic = true) {
   if (error) throw error
   return data
 }
+
+/** Replace all brand assignments for a member in `team_member_brands`. */
+export async function syncMemberBrands(teamMemberId, brandIds = []) {
+  const uniqueIds = Array.from(new Set(brandIds.filter(Boolean)))
+
+  const { error: delError } = await supabase
+    .from('team_member_brands')
+    .delete()
+    .eq('team_member_id', teamMemberId)
+  if (delError) throw delError
+
+  if (uniqueIds.length === 0) return []
+
+  const rows = uniqueIds.map((brand_id, index) => ({
+    team_member_id: teamMemberId,
+    brand_id,
+    is_primary: index === 0,
+  }))
+
+  const { data, error: insError } = await supabase
+    .from('team_member_brands')
+    .insert(rows)
+    .select()
+
+  if (insError) throw insError
+  return data ?? []
+}

@@ -19,19 +19,22 @@ export default function AchievementsPage() {
   const counts = useMemo(() => {
     let corsair = 0
     let bluetti = 0
+    let hiksemi = 0
     let teamWide = 0
     for (const item of items) {
       if (item.brand?.theme === 'corsair') corsair++
       else if (item.brand?.theme === 'bluetti') bluetti++
+      else if (item.brand?.theme === 'hiksemi') hiksemi++
       else teamWide++
     }
-    return { corsair, bluetti, teamWide }
+    return { corsair, bluetti, hiksemi, teamWide }
   }, [items])
 
   const filterOptions = [
     { value: 'all', label: 'All', count: items.length },
     { value: 'corsair', label: 'Corsair', count: counts.corsair },
     { value: 'bluetti', label: 'BLUETTI', count: counts.bluetti },
+    { value: 'hiksemi', label: 'Hiksemi', count: counts.hiksemi },
     { value: 'team', label: 'Team-Wide', count: counts.teamWide },
   ]
 
@@ -53,8 +56,8 @@ export default function AchievementsPage() {
             Verified Achievements
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Recognized milestones across Corsair, BLUETTI, and Team S operations. Only verified and
-            management-approved achievements are published here.
+            Recognized milestones across Corsair, BLUETTI, Hiksemi, and Team S operations. Only
+            verified and management-approved achievements are published here.
           </p>
         </div>
         <div className="h-1 w-full bg-gradient-to-r from-corsair via-sky-300 to-bluetti" />

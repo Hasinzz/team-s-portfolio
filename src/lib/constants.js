@@ -1,5 +1,5 @@
 /**
- * Constants mirrored from PostgreSQL enums in supabase/migrations/0001_schema.sql.
+ * Constants mirrored from PostgreSQL enums in supabase/migrations/.
  * Keep in sync with the database schema.
  */
 
@@ -18,6 +18,18 @@ export const APP_ROLE = {
 export const BRAND_THEME = {
   CORSAIR: 'corsair',
   BLUETTI: 'bluetti',
+  HIKSEMI: 'hiksemi',
+}
+
+export const MEMBER_AFFILIATION = {
+  TEAM_S: 'team_s',
+  PRINCIPAL: 'principal',
+}
+
+export const BRAND_FALLBACK_HERO = {
+  corsair: '/images/brands/corsair-hero.webp',
+  bluetti: '/images/brands/bluetti-hero.png',
+  hiksemi: '/images/brands/hiksemi-hero.png',
 }
 
 export const PROJECT_TYPE = {

@@ -5,7 +5,7 @@ export async function getMyTeamProfile(memberId) {
   if (!memberId) return null
   const { data, error } = await supabase
     .from('team_members')
-    .select('*, brand:brands(id, slug, name, theme)')
+    .select('*, brand:brands!team_members_brand_id_fkey(id, slug, name, theme)')
     .eq('id', memberId)
     .maybeSingle()
 

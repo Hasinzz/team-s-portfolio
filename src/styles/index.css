@@ -4,8 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens — Team S
- * Brand colours are taken from the reference HTML.
+ * Design tokens — Team S (Corsair, BLUETTI, Hiksemi)
  * The "-ink" variants are darker, WCAG-AA readable versions for text on light backgrounds.
  */
 @theme {
@@ -22,6 +21,31 @@
 
   --color-bluetti: #00a8ff;
   --color-bluetti-ink: #0369a1;
+
+  --color-hiksemi: #ff1e2d;
+  --color-hiksemi-ink: #b91c1c;
+}
+
+/* Smooth CSS Houdini angle for rotating conic RGB borders */
+@property --rgb-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rgb-spin {
+  to {
+    --rgb-angle: 360deg;
+  }
+}
+
+@keyframes rgb-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
 }
 
 @layer base {
@@ -53,6 +77,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -71,11 +96,12 @@
   background-size: 48px 48px;
 }
 
-/* Subtle delicate light-mode brand tint wash (avoids flat raw white) */
+/* Delicate light-mode multi-brand atmospheric washes (avoids flat raw white) */
 @utility bg-section-tint {
   background:
     radial-gradient(ellipse 60% 50% at 10% 0%, rgb(0 168 255 / 0.09), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 92% 100%, rgb(255 230 0 / 0.11), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 100%, rgb(255 230 0 / 0.10), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 80% 10%, rgb(255 30 45 / 0.05), transparent 70%),
     linear-gradient(180deg, #eef4fc 0%, #f5f8fd 50%, #eff5fb 100%);
 }
 
@@ -83,12 +109,13 @@
   background:
     radial-gradient(ellipse 55% 50% at 88% 10%, rgb(0 168 255 / 0.08), transparent 70%),
     radial-gradient(ellipse 50% 45% at 12% 95%, rgb(255 215 0 / 0.09), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 15% 15%, rgb(255 30 45 / 0.05), transparent 70%),
     linear-gradient(180deg, #f6f9fe 0%, #edf3fb 100%);
 }
 
-/* Yellow → white → blue text gradient for the Team S identity */
+/* Tri-brand gradient text for Team S (Corsair gold -> BLUETTI cyan -> Hiksemi crimson) */
 @utility text-dual-gradient {
-  background: linear-gradient(90deg, #ffe600 0%, #ffffff 50%, #00a8ff 100%);
+  background: linear-gradient(90deg, #ffe600 0%, #ffffff 36%, #00a8ff 68%, #ff4d5a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -96,9 +123,168 @@
 
 /* Soft brand glows behind dark hero sections */
 @utility glow-corsair {
-  background: radial-gradient(circle, rgb(255 230 0 / 0.14) 0%, transparent 70%);
+  background: radial-gradient(circle, rgb(255 230 0 / 0.15) 0%, transparent 70%);
 }
 
 @utility glow-bluetti {
-  background: radial-gradient(circle, rgb(0 168 255 / 0.16) 0%, transparent 70%);
+  background: radial-gradient(circle, rgb(0 168 255 / 0.17) 0%, transparent 70%);
+}
+
+@utility glow-hiksemi {
+  background: radial-gradient(circle, rgb(255 30 45 / 0.18) 0%, transparent 70%);
+}
+
+/* ==========================================================================
+   Animated RGB Segment Borders & Moving Hairline Dividers
+   ========================================================================== */
+
+.rgb-frame {
+  position: relative;
+  padding: 1.5px;
+  background-origin: border-box;
+  animation: rgb-spin 7s linear infinite;
+}
+
+.rgb-frame-team {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #ffe600 0%,
+    #00a8ff 28%,
+    #8b5cf6 52%,
+    #ff1e2d 76%,
+    #ffe600 100%
+  );
+}
+
+.rgb-frame-corsair {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #ffe600 0%,
+    #f59e0b 25%,
+    rgba(255, 255, 255, 0.75) 48%,
+    #ca8a04 72%,
+    #ffe600 100%
+  );
+}
+
+.rgb-frame-bluetti {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #00a8ff 0%,
+    #2563eb 28%,
+    rgba(186, 230, 253, 0.9) 52%,
+    #0284c7 76%,
+    #00a8ff 100%
+  );
+}
+
+.rgb-frame-hiksemi {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #ff1e2d 0%,
+    #dc2626 26%,
+    rgba(254, 202, 202, 0.85) 50%,
+    #991b1b 75%,
+    #ff1e2d 100%
+  );
+}
+
+/* Hover-activated RGB frame (neutral border at rest, animated RGB sweep on hover/focus) */
+.rgb-frame-hover {
+  position: relative;
+  padding: 1.5px;
+  background-image: linear-gradient(135deg, rgba(148, 163, 184, 0.32), rgba(148, 163, 184, 0.18));
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.dark .rgb-frame-hover {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+}
+
+.rgb-frame-hover:hover,
+.rgb-frame-hover:focus-within {
+  animation: rgb-spin 6s linear infinite;
+}
+
+.rgb-frame-hover.rgb-hover-corsair:hover,
+.rgb-frame-hover.rgb-hover-corsair:focus-within {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #ffe600 0%,
+    #f59e0b 30%,
+    rgba(255, 255, 255, 0.85) 52%,
+    #ca8a04 75%,
+    #ffe600 100%
+  );
+  box-shadow: 0 12px 28px -12px rgba(255, 230, 0, 0.32);
+}
+
+.rgb-frame-hover.rgb-hover-bluetti:hover,
+.rgb-frame-hover.rgb-hover-bluetti:focus-within {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #00a8ff 0%,
+    #2563eb 30%,
+    rgba(186, 230, 253, 0.9) 52%,
+    #0284c7 75%,
+    #00a8ff 100%
+  );
+  box-shadow: 0 12px 28px -12px rgba(0, 168, 255, 0.34);
+}
+
+.rgb-frame-hover.rgb-hover-hiksemi:hover,
+.rgb-frame-hover.rgb-hover-hiksemi:focus-within {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #ff1e2d 0%,
+    #dc2626 30%,
+    rgba(254, 202, 202, 0.85) 52%,
+    #991b1b 75%,
+    #ff1e2d 100%
+  );
+  box-shadow: 0 12px 28px -12px rgba(255, 30, 45, 0.34);
+}
+
+.rgb-frame-hover.rgb-hover-team:hover,
+.rgb-frame-hover.rgb-hover-team:focus-within {
+  background-image: conic-gradient(
+    from var(--rgb-angle),
+    #ffe600 0%,
+    #00a8ff 28%,
+    #8b5cf6 54%,
+    #ff1e2d 78%,
+    #ffe600 100%
+  );
+  box-shadow: 0 12px 28px -12px rgba(0, 168, 255, 0.28);
+}
+
+/* Thin moving RGB hairline under navbar & between major sections */
+.rgb-line {
+  height: 2px;
+  width: 100%;
+  background-size: 200% 100%;
+  animation: rgb-flow 6s linear infinite;
+}
+
+.rgb-line-team {
+  background-image: linear-gradient(
+    90deg,
+    #ffe600 0%,
+    #00a8ff 28%,
+    #8b5cf6 50%,
+    #ff1e2d 74%,
+    #ffe600 100%
+  );
+}
+
+.rgb-line-corsair {
+  background-image: linear-gradient(90deg, #ffe600 0%, #f59e0b 35%, #fff7cc 50%, #f59e0b 65%, #ffe600 100%);
+}
+
+.rgb-line-bluetti {
+  background-image: linear-gradient(90deg, #00a8ff 0%, #2563eb 35%, #bae6fd 50%, #2563eb 65%, #00a8ff 100%);
+}
+
+.rgb-line-hiksemi {
+  background-image: linear-gradient(90deg, #ff1e2d 0%, #dc2626 35%, #fecaca 50%, #dc2626 65%, #ff1e2d 100%);
 }

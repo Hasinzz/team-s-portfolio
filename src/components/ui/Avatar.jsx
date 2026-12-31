@@ -1,17 +1,18 @@
 import { getPublicMediaUrl } from '../../lib/storage'
 
 const SIZES = {
-  sm: 'h-10 w-10 text-sm rounded-xl',
-  md: 'h-14 w-14 text-lg rounded-2xl',
-  lg: 'h-20 w-20 text-2xl rounded-2xl',
-  xl: 'h-28 w-28 text-3xl rounded-3xl',
+  sm: 'h-14 w-14 text-base rounded-2xl',
+  md: 'h-20 w-20 text-xl rounded-2xl',
+  lg: 'h-28 w-28 text-3xl rounded-2xl',
+  xl: 'h-40 w-40 text-4xl rounded-3xl',
 }
 
 const TONES = {
-  corsair: 'bg-obsidian text-corsair border-corsair/40',
-  bluetti: 'bg-sky-50 text-bluetti-ink border-bluetti/35',
-  lead: 'bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white border-white/20',
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+  corsair: 'bg-obsidian text-corsair border-corsair/45',
+  bluetti: 'bg-sky-50 text-bluetti-ink border-bluetti/40 dark:bg-bluetti/15 dark:text-bluetti',
+  hiksemi: 'bg-red-50 text-hiksemi-ink border-hiksemi/40 dark:bg-hiksemi/15 dark:text-hiksemi',
+  lead: 'bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white border-white/25',
+  neutral: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/10 dark:text-slate-200 dark:border-white/15',
 }
 
 function getInitials(name = '') {
@@ -32,7 +33,7 @@ export default function Avatar({ name, photoPath, tone = 'neutral', size = 'md',
         src={url}
         alt={name}
         loading="lazy"
-        className={`shrink-0 border border-slate-200 object-cover ${sizeClass} ${className}`}
+        className={`shrink-0 border border-slate-200/90 object-cover object-top shadow-sm dark:border-white/15 ${sizeClass} ${className}`}
       />
     )
   }
@@ -40,7 +41,7 @@ export default function Avatar({ name, photoPath, tone = 'neutral', size = 'md',
   return (
     <div
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center border font-display font-extrabold ${sizeClass} ${toneClass} ${className}`}
+      className={`flex shrink-0 items-center justify-center border font-display font-extrabold shadow-xs ${sizeClass} ${toneClass} ${className}`}
     >
       {getInitials(name)}
     </div>

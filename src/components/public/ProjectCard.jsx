@@ -25,7 +25,13 @@ export default function ProjectCard({ project }) {
     <article className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white/90 shadow-sm backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md dark:border-white/10 dark:bg-charcoal/90 dark:hover:border-bluetti/50">
       <div
         className={`h-1 w-full ${
-          theme === 'corsair' ? 'bg-corsair' : theme === 'bluetti' ? 'bg-bluetti' : 'bg-slate-400'
+          theme === 'corsair'
+            ? 'bg-corsair'
+            : theme === 'hiksemi'
+              ? 'bg-hiksemi'
+              : theme === 'bluetti'
+                ? 'bg-bluetti'
+                : 'bg-slate-400'
         }`}
       />
       <div className="flex-1">
@@ -37,8 +43,16 @@ export default function ProjectCard({ project }) {
         <div className="p-6">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {project.brand ? (
-              <Badge variant={theme === 'corsair' ? 'corsair-light' : 'bluetti'}>
-                {theme === 'corsair' ? 'Corsair' : 'BLUETTI'}
+              <Badge
+                variant={
+                  theme === 'corsair'
+                    ? 'corsair-light'
+                    : theme === 'hiksemi'
+                      ? 'hiksemi'
+                      : 'bluetti'
+                }
+              >
+                {theme === 'corsair' ? 'Corsair' : theme === 'hiksemi' ? 'Hiksemi' : 'BLUETTI'}
               </Badge>
             ) : (
               <Badge variant="neutral">Team S</Badge>

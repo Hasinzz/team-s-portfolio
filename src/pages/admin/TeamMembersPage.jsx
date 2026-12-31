@@ -8,8 +8,10 @@ import {
   insertRecord,
   listAll,
   slugify,
+  syncMemberBrands,
   updateRecord,
 } from '../../services/adminService'
+import { normalizeMember } from '../../services/teamService'
 import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import Avatar from '../../components/ui/Avatar'
@@ -23,7 +25,8 @@ const EMPTY_MEMBER = {
   slug: '',
   designation: '',
   role_label: '',
-  brand_id: '',
+  affiliation: 'team_s',
+  brand_ids: [],
   manager_id: '',
   short_intro: '',
   biography: '',
@@ -38,15 +41,19 @@ const EMPTY_MEMBER = {
   status: 'draft',
 }
 
-function toForm(row) {
+function toForm(rawRow) {
+  const row = normalizeMember(rawRow)
   const socials = row.social_links && typeof row.social_links === 'object' ? row.social_links : {}
+  const brand_ids = (row.brands || []).map((b) => b.id)
+
   return {
     id: row.id,
     full_name: row.full_name || '',
     slug: row.slug || '',
     designation: row.designation || '',
     role_label: row.role_label || '',
-    brand_id: row.brand_id || '',
+    affiliation: row.affiliation || 'team_s',
+    brand_ids,
     manager_id: row.manager_id || '',
     short_intro: row.short_intro || '',
     biography: row.biography || '',
@@ -63,20 +70,28 @@ function toForm(row) {
 }
 
 async function fetchMembersAndBrands() {
-  const [members, brands] = await Promise.all([
+  const [rawMembers, brands] = await Promise.all([
     listAll('team_members', {
       orderBy: 'sort_order',
-      select: '*, brand:brands(id, slug, name, theme)',
+      select: `
+        *,
+        brand:brands!team_members_brand_id_fkey ( id, slug, name, theme ),
+        member_brands:team_member_brands (
+          is_primary,
+          brand:brands ( id, slug, name, theme )
+        )
+      `,
     }),
     listAll('brands', { orderBy: 'sort_order', select: 'id, slug, name, theme' }),
   ])
-  return { members, brands }
+  return { members: rawMembers.map(normalizeMember), brands }
 }
 
 export default function TeamMembersPage() {
-  useDocumentTitle('Admin · Team Members')
+  useDocumentTitle('Admin · Team & Principal Members')
   const { data, loading, error, refetch } = useQuery(fetchMembersAndBrands, [])
   const [search, setSearch] = useState('')
+  const [affiliationFilter, setAffiliationFilter] = useState('all')
   const [brandFilter, setBrandFilter] = useState('all')
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -89,8 +104,15 @@ export default function TeamMembersPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return members.filter((m) => {
-      if (brandFilter === 'lead' && m.brand_id) return false
-      if (brandFilter !== 'all' && brandFilter !== 'lead' && m.brand_id !== brandFilter) return false
+      if (affiliationFilter !== 'all' && m.affiliation !== affiliationFilter) return false
+      if (brandFilter === 'lead' && (m.brands?.length || 0) > 0) return false
+      if (
+        brandFilter !== 'all' &&
+        brandFilter !== 'lead' &&
+        !(m.brands || []).some((b) => b.id === brandFilter)
+      ) {
+        return false
+      }
       if (!q) return true
       return (
         m.full_name.toLowerCase().includes(q) ||
@@ -98,7 +120,7 @@ export default function TeamMembersPage() {
         m.slug.toLowerCase().includes(q)
       )
     })
-  }, [members, search, brandFilter])
+  }, [members, search, affiliationFilter, brandFilter])
 
   function startCreate() {
     setSaveError('')
@@ -112,6 +134,16 @@ export default function TeamMembersPage() {
     setEditing(toForm(row))
   }
 
+  function toggleBrandId(brandId) {
+    setEditing((prev) => {
+      const exists = prev.brand_ids.includes(brandId)
+      const nextIds = exists
+        ? prev.brand_ids.filter((id) => id !== brandId)
+        : [...prev.brand_ids, brandId]
+      return { ...prev, brand_ids: nextIds }
+    })
+  }
+
   async function handleSave(e) {
     e.preventDefault()
     setSaveError('')
@@ -123,13 +155,16 @@ export default function TeamMembersPage() {
     if (editing.email.trim()) social_links.email = editing.email.trim()
     if (editing.website.trim()) social_links.website = editing.website.trim()
 
+    const primaryBrandId = editing.brand_ids[0] || null
+
     const payload = {
       full_name: editing.full_name.trim(),
       slug: (editing.slug.trim() || slugify(editing.full_name)).toLowerCase(),
       designation: editing.designation.trim(),
       role_label: editing.role_label.trim() || null,
-      brand_id: editing.brand_id || null,
-      manager_id: editing.manager_id || null,
+      affiliation: editing.affiliation || 'team_s',
+      brand_id: primaryBrandId,
+      manager_id: editing.affiliation === 'principal' ? null : editing.manager_id || null,
       short_intro: editing.short_intro.trim() || null,
       biography: editing.biography.trim() || null,
       responsibilities: editing.responsibilities_text
@@ -153,8 +188,11 @@ export default function TeamMembersPage() {
       const saved = editing.id
         ? await updateRecord('team_members', editing.id, payload)
         : await insertRecord('team_members', payload)
-      setEditing(toForm(saved))
-      setSaveOk('Profile saved successfully.')
+
+      await syncMemberBrands(saved.id, editing.brand_ids)
+
+      setEditing((prev) => ({ ...prev, id: saved.id, slug: saved.slug }))
+      setSaveOk('Profile and brand assignments saved successfully.')
       refetch()
     } catch (err) {
       setSaveError(err?.message || 'Unable to save profile.')
@@ -175,7 +213,9 @@ export default function TeamMembersPage() {
   }
 
   if (editing) {
-    const managerOptions = members.filter((m) => m.id !== editing.id)
+    const managerOptions = members.filter(
+      (m) => m.id !== editing.id && m.affiliation === 'team_s',
+    )
 
     return (
       <div className="mx-auto max-w-4xl space-y-6">
@@ -186,7 +226,7 @@ export default function TeamMembersPage() {
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Team Members</span>
+            <span>Back to Members</span>
           </button>
           {editing.id && editing.slug && (
             <Link
@@ -206,7 +246,7 @@ export default function TeamMembersPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <h1 className="font-display text-xl font-bold text-slate-900">
-              {editing.id ? `Edit: ${editing.full_name}` : 'Add Team Member'}
+              {editing.id ? `Edit: ${editing.full_name}` : 'Add Member / Principal'}
             </h1>
             <StatusBadge status={editing.status} />
           </div>
@@ -219,7 +259,7 @@ export default function TeamMembersPage() {
           )}
 
           <ImageUploader
-            label="Profile Photograph"
+            label="Profile Photograph (Clear Headshot)"
             folder="team"
             value={editing.photo_path}
             onChange={(photo_path) => setEditing((prev) => ({ ...prev, photo_path }))}
@@ -271,7 +311,7 @@ export default function TeamMembersPage() {
 
             <div>
               <label className="block text-xs font-semibold uppercase text-slate-600">
-                Role Label (optional, e.g. Team Lead)
+                Role Label (e.g. Team Lead, Principal Representative)
               </label>
               <input
                 type="text"
@@ -282,38 +322,38 @@ export default function TeamMembersPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600">Brand</label>
+              <label className="block text-xs font-semibold uppercase text-slate-600">
+                Group / Affiliation
+              </label>
               <select
-                value={editing.brand_id}
-                onChange={(e) => setEditing((prev) => ({ ...prev, brand_id: e.target.value }))}
+                value={editing.affiliation}
+                onChange={(e) => setEditing((prev) => ({ ...prev, affiliation: e.target.value }))}
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
               >
-                <option value="">Cross-Brand (Both Corsair &amp; BLUETTI)</option>
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
+                <option value="team_s">Team S (Smart Technologies BD)</option>
+                <option value="principal">Principal Representative (Brand Company Side)</option>
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600">
-                Reports To (Org Chart)
-              </label>
-              <select
-                value={editing.manager_id}
-                onChange={(e) => setEditing((prev) => ({ ...prev, manager_id: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
-              >
-                <option value="">None (Top of Organization Chart)</option>
-                {managerOptions.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.full_name} — {m.designation}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {editing.affiliation === 'team_s' && (
+              <div>
+                <label className="block text-xs font-semibold uppercase text-slate-600">
+                  Reports To (Org Chart)
+                </label>
+                <select
+                  value={editing.manager_id}
+                  onChange={(e) => setEditing((prev) => ({ ...prev, manager_id: e.target.value }))}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                >
+                  <option value="">None (Top of Organization Chart)</option>
+                  {managerOptions.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.full_name} — {m.designation}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-semibold uppercase text-slate-600">
@@ -332,13 +372,45 @@ export default function TeamMembersPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600">Sort Order</label>
+              <label className="block text-xs font-semibold uppercase text-slate-600">
+                Sort Order (lower appears first)
+              </label>
               <input
                 type="number"
                 value={editing.sort_order}
                 onChange={(e) => setEditing((prev) => ({ ...prev, sort_order: e.target.value }))}
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
               />
+            </div>
+          </div>
+
+          {/* Multi-Brand Assignment Checkboxes */}
+          <div>
+            <label className="block text-xs font-semibold uppercase text-slate-600">
+              Assigned Brands (select one or more; leave all unchecked for Division Lead over all brands)
+            </label>
+            <div className="mt-2 flex flex-wrap gap-3">
+              {brands.map((b) => {
+                const checked = editing.brand_ids.includes(b.id)
+                return (
+                  <label
+                    key={b.id}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                      checked
+                        ? 'border-obsidian bg-obsidian text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleBrandId(b.id)}
+                      className="h-3.5 w-3.5"
+                    />
+                    <span>{b.name}</span>
+                  </label>
+                )
+              })}
             </div>
           </div>
 
@@ -394,7 +466,6 @@ export default function TeamMembersPage() {
             </div>
           </div>
 
-          {/* Education rows */}
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-xs font-semibold uppercase text-slate-600">Education</label>
@@ -467,7 +538,6 @@ export default function TeamMembersPage() {
             </div>
           </div>
 
-          {/* Social links */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="block text-xs font-semibold uppercase text-slate-600">LinkedIn URL</label>
@@ -541,9 +611,12 @@ export default function TeamMembersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">Team Members</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-900">
+            Team &amp; Principal Members
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage all Team S profiles, reporting hierarchy, photos, and publishing status.
+            Manage Team S profiles, Principal Representatives (Faysal Khan, Abdur Rahman Munna),
+            multi-brand assignments, and photos.
           </p>
         </div>
         <button
@@ -568,12 +641,21 @@ export default function TeamMembersPage() {
           />
         </div>
         <select
+          value={affiliationFilter}
+          onChange={(e) => setAffiliationFilter(e.target.value)}
+          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+        >
+          <option value="all">All Groups</option>
+          <option value="team_s">Team S</option>
+          <option value="principal">Principal Representatives</option>
+        </select>
+        <select
           value={brandFilter}
           onChange={(e) => setBrandFilter(e.target.value)}
           className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
         >
           <option value="all">All Brands</option>
-          <option value="lead">Division Leadership</option>
+          <option value="lead">Division Lead (All Brands)</option>
           {brands.map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}
@@ -585,7 +667,7 @@ export default function TeamMembersPage() {
       {error && <ErrorBanner message={error} onRetry={refetch} />}
 
       {loading ? (
-        <Spinner label="Loading team members…" />
+        <Spinner label="Loading members…" />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
           <div className="overflow-x-auto">
@@ -593,7 +675,8 @@ export default function TeamMembersPage() {
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-5 py-3">Member</th>
-                  <th className="px-5 py-3">Brand</th>
+                  <th className="px-5 py-3">Group</th>
+                  <th className="px-5 py-3">Brands</th>
                   <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
@@ -615,8 +698,21 @@ export default function TeamMembersPage() {
                         </div>
                       </div>
                     </td>
+                    <td className="px-5 py-3.5 text-xs font-semibold">
+                      {m.affiliation === 'principal' ? (
+                        <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-violet-800">
+                          Principal
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+                          Team S
+                        </span>
+                      )}
+                    </td>
                     <td className="px-5 py-3.5 text-xs font-medium text-slate-700">
-                      {m.brand?.name || 'Cross-Brand (Team Lead)'}
+                      {m.brands?.length > 0
+                        ? m.brands.map((b) => b.name.replace(' Bangladesh', '')).join(' · ')
+                        : 'All Brands (Team Lead)'}
                     </td>
                     <td className="px-5 py-3.5">
                       <StatusBadge status={m.status} />

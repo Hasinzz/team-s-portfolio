@@ -19,19 +19,22 @@ export default function InitiativesPage() {
   const counts = useMemo(() => {
     let corsair = 0
     let bluetti = 0
+    let hiksemi = 0
     let teamWide = 0
     for (const p of projects) {
       if (p.brand?.theme === 'corsair') corsair++
       else if (p.brand?.theme === 'bluetti') bluetti++
+      else if (p.brand?.theme === 'hiksemi') hiksemi++
       else teamWide++
     }
-    return { corsair, bluetti, teamWide }
+    return { corsair, bluetti, hiksemi, teamWide }
   }, [projects])
 
   const filterOptions = [
     { value: 'all', label: 'All Initiatives', count: projects.length },
     { value: 'bluetti', label: 'BLUETTI', count: counts.bluetti },
     { value: 'corsair', label: 'Corsair', count: counts.corsair },
+    { value: 'hiksemi', label: 'Hiksemi', count: counts.hiksemi },
     { value: 'team', label: 'Team-Wide', count: counts.teamWide },
   ]
 

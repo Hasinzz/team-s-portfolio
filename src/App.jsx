@@ -10,6 +10,7 @@ import Spinner from './components/ui/Spinner'
 import PublicLayout from './layouts/PublicLayout'
 import HomePage from './pages/public/HomePage'
 import TeamPage from './pages/public/TeamPage'
+import PrincipalsPage from './pages/public/PrincipalsPage'
 import ProfilePage from './pages/public/ProfilePage'
 import BrandPage from './pages/public/BrandPage'
 import AchievementsPage from './pages/public/AchievementsPage'
@@ -56,6 +57,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'team', element: <TeamPage /> },
+      { path: 'principals', element: <PrincipalsPage /> },
       { path: 'team/:slug', element: <ProfilePage /> },
       { path: 'brands/:slug', element: <BrandPage /> },
       { path: 'achievements', element: <AchievementsPage /> },

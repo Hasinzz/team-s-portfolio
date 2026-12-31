@@ -16,8 +16,24 @@ export default function AchievementCard({ achievement }) {
         )}
         <div className="p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <Badge variant={theme === 'corsair' ? 'corsair-light' : theme === 'bluetti' ? 'bluetti' : 'lead'}>
-              {achievement.brand ? (theme === 'corsair' ? 'Corsair' : 'BLUETTI') : 'Team-Wide'}
+            <Badge
+              variant={
+                theme === 'corsair'
+                  ? 'corsair-light'
+                  : theme === 'hiksemi'
+                    ? 'hiksemi'
+                    : theme === 'bluetti'
+                      ? 'bluetti'
+                      : 'lead'
+              }
+            >
+              {achievement.brand
+                ? theme === 'corsair'
+                  ? 'Corsair'
+                  : theme === 'hiksemi'
+                    ? 'Hiksemi'
+                    : 'BLUETTI'
+                : 'Team-Wide'}
             </Badge>
             {achievement.achieved_on && (
               <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">

@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   FolderKanban,
   GraduationCap,
+  Handshake,
   Mail,
   Sparkles,
   UserRound,
@@ -19,6 +20,7 @@ import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import Avatar from '../../components/ui/Avatar'
 import Badge from '../../components/ui/Badge'
+import RgbBorder, { RgbDivider } from '../../components/ui/RgbBorder'
 
 function PlaceholderNote({ text }) {
   return (
@@ -28,11 +30,24 @@ function PlaceholderNote({ text }) {
   )
 }
 
+function brandShortName(b) {
+  if (b.theme === 'corsair') return 'Corsair'
+  if (b.theme === 'bluetti') return 'BLUETTI'
+  if (b.theme === 'hiksemi') return 'Hiksemi'
+  return b.name
+}
+
+function darkBrandBadge(theme) {
+  if (theme === 'corsair') return 'corsair'
+  if (theme === 'hiksemi') return 'hiksemi-dark'
+  return 'bluetti-dark'
+}
+
 export default function ProfilePage() {
   const { slug } = useParams()
   const { data: member, loading, error, refetch } = useQuery(() => getTeamMemberBySlug(slug), [slug])
 
-  useDocumentTitle(member ? member.full_name : 'Team Member Profile')
+  useDocumentTitle(member ? member.full_name : 'Profile')
 
   if (loading) {
     return (
@@ -70,7 +85,7 @@ export default function ProfilePage() {
             Profile not found
           </h1>
           <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
-            This team member profile does not exist or has not been published yet.
+            This profile does not exist or has not been published yet.
           </p>
           <Link
             to="/team"
@@ -84,15 +99,12 @@ export default function ProfilePage() {
     )
   }
 
-  const theme = member.brand?.theme
-  const isLead = !member.manager_id
-  const avatarTone = theme === 'corsair' ? 'corsair' : theme === 'bluetti' ? 'bluetti' : 'lead'
-  const accentStrip =
-    theme === 'corsair'
-      ? 'bg-corsair'
-      : theme === 'bluetti'
-        ? 'bg-bluetti'
-        : 'bg-gradient-to-r from-corsair via-sky-300 to-bluetti'
+  const brands = Array.isArray(member.brands) && member.brands.length > 0 ? member.brands : []
+  const primaryTheme = brands[0]?.theme
+  const isPrincipal = member.affiliation === 'principal'
+  const isLead = !isPrincipal && !member.manager_id
+  const rgbVariant = isLead || brands.length > 1 ? 'team' : primaryTheme || 'team'
+  const avatarTone = isLead ? 'lead' : primaryTheme || 'neutral'
 
   const responsibilities = Array.isArray(member.responsibilities) ? member.responsibilities : []
   const skills = Array.isArray(member.skills) ? member.skills : []
@@ -105,39 +117,54 @@ export default function ProfilePage() {
       {/* Profile Hero */}
       <section className="relative overflow-hidden bg-obsidian text-white">
         <div className="pointer-events-none absolute inset-0 bg-grid" />
-        {(isLead || theme === 'corsair') && (
+        {(isLead || brands.some((b) => b.theme === 'corsair')) && (
           <div className="glow-corsair pointer-events-none absolute -left-32 -top-28 h-[26rem] w-[26rem]" />
         )}
-        {(isLead || theme === 'bluetti') && (
+        {(isLead || brands.some((b) => b.theme === 'bluetti')) && (
           <div className="glow-bluetti pointer-events-none absolute -right-32 top-0 h-[28rem] w-[28rem]" />
+        )}
+        {(isLead || brands.some((b) => b.theme === 'hiksemi')) && (
+          <div className="glow-hiksemi pointer-events-none absolute -bottom-24 left-1/2 h-[22rem] w-[22rem] -translate-x-1/2" />
         )}
 
         <div className="container-page relative py-12 sm:py-20">
           <Link
-            to="/team"
+            to={isPrincipal ? '/principals' : '/team'}
             className="mb-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Team Directory</span>
+            <span>{isPrincipal ? 'Back to Principal Representatives' : 'Back to Team Directory'}</span>
           </Link>
 
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:gap-8">
-            <Avatar
-              name={member.full_name}
-              photoPath={member.photo_path}
-              tone={avatarTone}
-              size="xl"
-              className="ring-4 ring-white/10"
-            />
+            <RgbBorder variant={rgbVariant} mode="always" rounded="rounded-3xl" className="shrink-0 shadow-2xl">
+              <div className="rounded-[22.5px] bg-obsidian p-1">
+                <Avatar
+                  name={member.full_name}
+                  photoPath={member.photo_path}
+                  tone={avatarTone}
+                  size="xl"
+                  className="border-0"
+                />
+              </div>
+            </RgbBorder>
+
             <div className="min-w-0 flex-1">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                {member.role_label && <Badge variant="lead">{member.role_label}</Badge>}
-                {member.brand ? (
-                  <Link to={`/brands/${member.brand.slug}`}>
-                    <Badge variant={theme === 'corsair' ? 'corsair' : 'bluetti-dark'}>
-                      {theme === 'corsair' ? 'Team Corsair' : 'Team BLUETTI'}
-                    </Badge>
-                  </Link>
+                {isPrincipal ? (
+                  <Badge variant="principal">{member.role_label || 'Principal Representative'}</Badge>
+                ) : (
+                  member.role_label && <Badge variant="lead">{member.role_label}</Badge>
+                )}
+
+                {brands.length > 0 ? (
+                  brands.map((b) => (
+                    <Link key={b.id} to={`/brands/${b.slug}`}>
+                      <Badge variant={darkBrandBadge(b.theme)}>
+                        {isPrincipal ? `${brandShortName(b)} Principal` : `Team ${brandShortName(b)}`}
+                      </Badge>
+                    </Link>
+                  ))
                 ) : (
                   <>
                     <Link to="/brands/corsair">
@@ -145,6 +172,9 @@ export default function ProfilePage() {
                     </Link>
                     <Link to="/brands/bluetti">
                       <Badge variant="bluetti-dark">BLUETTI</Badge>
+                    </Link>
+                    <Link to="/brands/hiksemi">
+                      <Badge variant="hiksemi-dark">Hiksemi</Badge>
                     </Link>
                   </>
                 )}
@@ -159,8 +189,19 @@ export default function ProfilePage() {
 
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400 sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
-                  <Building2 className="h-4 w-4 text-bluetti" aria-hidden="true" />
-                  <span>Smart Technologies (BD) Ltd.</span>
+                  {isPrincipal ? (
+                    <>
+                      <Handshake className="h-4 w-4 text-corsair" aria-hidden="true" />
+                      <span>
+                        {brands[0] ? `${brandShortName(brands[0])} Principal Side` : 'Brand Principal'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Building2 className="h-4 w-4 text-bluetti" aria-hidden="true" />
+                      <span>Smart Technologies (BD) Ltd.</span>
+                    </>
+                  )}
                 </span>
                 {member.manager && (
                   <span>
@@ -202,15 +243,13 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-        <div className={`h-1.5 w-full ${accentStrip}`} />
+        <RgbDivider variant={rgbVariant} />
       </section>
 
       {/* Profile Content */}
       <section className="bg-section-tint py-12 sm:py-16 dark:bg-obsidian dark:bg-none">
         <div className="container-page grid gap-8 lg:grid-cols-12">
-          {/* Main Column */}
           <div className="space-y-8 lg:col-span-8">
-            {/* Biography */}
             <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs sm:p-8 dark:border-white/10 dark:bg-charcoal/90">
               <div className="mb-4 flex items-center gap-2.5">
                 <UserRound className="h-5 w-5 text-bluetti-ink dark:text-bluetti" aria-hidden="true" />
@@ -234,7 +273,6 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Responsibilities */}
             <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs sm:p-8 dark:border-white/10 dark:bg-charcoal/90">
               <div className="mb-4 flex items-center gap-2.5">
                 <Briefcase className="h-5 w-5 text-bluetti-ink dark:text-bluetti" aria-hidden="true" />
@@ -251,9 +289,11 @@ export default function ProfilePage() {
                     >
                       <CheckCircle2
                         className={`mt-1 h-4 w-4 shrink-0 ${
-                          theme === 'corsair'
+                          primaryTheme === 'corsair'
                             ? 'text-corsair-ink dark:text-corsair'
-                            : 'text-bluetti-ink dark:text-bluetti'
+                            : primaryTheme === 'hiksemi'
+                              ? 'text-hiksemi-ink dark:text-hiksemi'
+                              : 'text-bluetti-ink dark:text-bluetti'
                         }`}
                         aria-hidden="true"
                       />
@@ -266,7 +306,6 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Projects & Contributions */}
             <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs sm:p-8 dark:border-white/10 dark:bg-charcoal/90">
               <div className="mb-4 flex items-center gap-2.5">
                 <FolderKanban className="h-5 w-5 text-bluetti-ink dark:text-bluetti" aria-hidden="true" />
@@ -287,8 +326,16 @@ export default function ProfilePage() {
                           {proj.title}
                         </h3>
                         {proj.brand && (
-                          <Badge variant={proj.brand.theme === 'corsair' ? 'corsair-light' : 'bluetti'}>
-                            {proj.brand.theme === 'corsair' ? 'Corsair' : 'BLUETTI'}
+                          <Badge
+                            variant={
+                              proj.brand.theme === 'corsair'
+                                ? 'corsair-light'
+                                : proj.brand.theme === 'hiksemi'
+                                  ? 'hiksemi'
+                                  : 'bluetti'
+                            }
+                          >
+                            {brandShortName(proj.brand)}
                           </Badge>
                         )}
                       </div>
@@ -305,7 +352,6 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Achievements */}
             <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs sm:p-8 dark:border-white/10 dark:bg-charcoal/90">
               <div className="mb-4 flex items-center gap-2.5">
                 <Award className="h-5 w-5 text-bluetti-ink dark:text-bluetti" aria-hidden="true" />
@@ -324,7 +370,9 @@ export default function ProfilePage() {
                         {ach.title}
                       </h3>
                       {ach.description && (
-                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{ach.description}</p>
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                          {ach.description}
+                        </p>
                       )}
                     </div>
                   ))}
@@ -335,9 +383,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Sidebar Column */}
           <aside className="space-y-6 lg:col-span-4">
-            {/* Skills & Expertise */}
             <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-charcoal/90">
               <div className="mb-4 flex items-center gap-2.5">
                 <Sparkles className="h-5 w-5 text-bluetti-ink dark:text-bluetti" aria-hidden="true" />
@@ -358,7 +404,6 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Education */}
             <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-charcoal/90">
               <div className="mb-4 flex items-center gap-2.5">
                 <GraduationCap className="h-5 w-5 text-bluetti-ink dark:text-bluetti" aria-hidden="true" />
@@ -386,42 +431,54 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Brand Assignment Card */}
             <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-charcoal/90">
               <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Brand Portfolio
+                {isPrincipal ? 'Principal Brand' : 'Brand Portfolios'}
               </h2>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                {member.brand
-                  ? `${member.full_name} is part of ${theme === 'corsair' ? 'Team Corsair' : 'Team BLUETTI'} at Smart Technologies (BD) Ltd.`
-                  : `${member.full_name} leads both Corsair and BLUETTI teams within Team S at Smart Technologies (BD) Ltd.`}
+                {isPrincipal
+                  ? `${member.full_name} represents the ${brands[0] ? brandShortName(brands[0]) : 'brand'} principal side collaborating with Team S.`
+                  : brands.length > 0
+                    ? `${member.full_name} manages ${brands.map(brandShortName).join(' & ')} within Team S at Smart Technologies (BD) Ltd.`
+                    : `${member.full_name} leads Corsair, BLUETTI, and Hiksemi teams within Team S at Smart Technologies (BD) Ltd.`}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {member.brand ? (
-                  <Link
-                    to={`/brands/${member.brand.slug}`}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
-                      theme === 'corsair'
-                        ? 'bg-obsidian text-corsair hover:bg-charcoal-soft'
-                        : 'bg-bluetti text-obsidian hover:bg-sky-400'
-                    }`}
-                  >
-                    <span>Explore {member.brand.name}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                {brands.length > 0 ? (
+                  brands.map((b) => (
+                    <Link
+                      key={b.id}
+                      to={`/brands/${b.slug}`}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
+                        b.theme === 'corsair'
+                          ? 'bg-obsidian text-corsair hover:bg-charcoal-soft'
+                          : b.theme === 'hiksemi'
+                            ? 'bg-hiksemi text-white hover:bg-red-500'
+                            : 'bg-bluetti text-obsidian hover:bg-sky-400'
+                      }`}
+                    >
+                      <span>{brandShortName(b)}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  ))
                 ) : (
                   <>
                     <Link
                       to="/brands/corsair"
-                      className="rounded-xl bg-obsidian px-4 py-2 text-xs font-bold text-corsair hover:bg-charcoal-soft"
+                      className="rounded-xl bg-obsidian px-3.5 py-2 text-xs font-bold text-corsair"
                     >
                       Corsair →
                     </Link>
                     <Link
                       to="/brands/bluetti"
-                      className="rounded-xl bg-bluetti px-4 py-2 text-xs font-bold text-obsidian hover:bg-sky-400"
+                      className="rounded-xl bg-bluetti px-3.5 py-2 text-xs font-bold text-obsidian"
                     >
                       BLUETTI →
+                    </Link>
+                    <Link
+                      to="/brands/hiksemi"
+                      className="rounded-xl bg-hiksemi px-3.5 py-2 text-xs font-bold text-white"
+                    >
+                      Hiksemi →
                     </Link>
                   </>
                 )}
