@@ -31,6 +31,7 @@ import OrgChart from '../../components/public/OrgChart'
 import MemberCard from '../../components/public/MemberCard'
 import ProjectCard from '../../components/public/ProjectCard'
 import AchievementCard from '../../components/public/AchievementCard'
+import SpecularLogoOrbit from '../../components/public/SpecularLogoOrbit'
 
 async function fetchHomeData() {
   const [stats, brands, allMembers, projects, achievements, visionItems] = await Promise.all([
@@ -204,6 +205,7 @@ export default function HomePage() {
         <div className="glow-corsair pointer-events-none absolute -left-32 -top-32 h-[30rem] w-[30rem]" />
         <div className="glow-bluetti pointer-events-none absolute -right-32 top-8 h-[30rem] w-[30rem]" />
         <div className="glow-hiksemi pointer-events-none absolute -bottom-32 left-1/2 h-[26rem] w-[26rem] -translate-x-1/2" />
+        <SpecularLogoOrbit mode="home" />
 
         <div className="container-page relative py-20 sm:py-28 lg:py-32">
           <div className="mx-auto max-w-4xl text-center">

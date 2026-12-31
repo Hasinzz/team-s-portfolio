@@ -27,6 +27,7 @@ import MemberCard from '../../components/public/MemberCard'
 import ProjectCard from '../../components/public/ProjectCard'
 import AchievementCard from '../../components/public/AchievementCard'
 import BrandValueSection from '../../components/public/BrandValueSection'
+import SpecularLogoOrbit from '../../components/public/SpecularLogoOrbit'
 
 async function fetchBrandPageData(slug) {
   const [brand, allBrands] = await Promise.all([getBrandBySlug(slug), getPublishedBrands()])
@@ -157,6 +158,7 @@ export default function BrandPage() {
                 : 'glow-bluetti -right-24'
           }`}
         />
+        <SpecularLogoOrbit mode="brand" brand={theme} />
 
         <div className="container-page relative py-16 sm:py-24">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
