@@ -1,7 +1,7 @@
 const BRAND_LOGOS = {
   corsair: {
     name: 'Corsair',
-    src: '/images/logos/corsair.svg',
+    src: '/images/logos/corsair.svg?v=2',
     pillBorder: 'border-corsair/45 bg-obsidian/75 shadow-[0_0_28px_rgba(255,230,0,0.22)]',
     arcClass: 'specular-arc-corsair',
     dotClass: 'bg-corsair shadow-[0_0_14px_rgba(255,230,0,0.9)]',
