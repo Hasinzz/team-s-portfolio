@@ -75,15 +75,21 @@ export async function listAllSubmissions() {
 export async function approveSubmission(submission, comment = '') {
   let publishedPhotoPath = null
 
-  if (submission.submission_type === 'photo' && submission.attachment_path) {
+  if (submission.attachment_path) {
     const { data: blob, error: downloadError } = await supabase.storage
       .from('submissions')
       .download(submission.attachment_path)
     if (downloadError) throw downloadError
 
-    const originalName = submission.attachment_path.split('/').pop() || 'profile.webp'
+    const folder =
+      submission.submission_type === 'achievement'
+        ? 'achievements'
+        : submission.submission_type === 'project_contribution'
+          ? 'projects'
+          : 'team'
+    const originalName = submission.attachment_path.split('/').pop() || 'upload.webp'
     const file = new File([blob], originalName, { type: blob.type || 'image/webp' })
-    publishedPhotoPath = await uploadPublicMedia('team', file)
+    publishedPhotoPath = await uploadPublicMedia(folder, file)
   }
 
   const { data, error } = await supabase.rpc('approve_submission', {

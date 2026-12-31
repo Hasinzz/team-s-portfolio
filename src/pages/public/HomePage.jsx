@@ -632,11 +632,24 @@ export default function HomePage() {
 
               <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {visionItems.length > 0
-                  ? visionItems.slice(0, 4).map((item) => (
+                  ? visionItems.slice(0, 4).map((item) => {
+                      const imgUrl = getPublicMediaUrl(item.image_path)
+                      return (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-white/10 bg-charcoal/90 p-6 transition-colors hover:border-bluetti/40"
+                        className="overflow-hidden rounded-2xl border border-white/10 bg-charcoal/90 transition-colors hover:border-bluetti/40"
                       >
+                        {imgUrl && (
+                          <div className="aspect-[16/9] w-full overflow-hidden bg-obsidian">
+                            <img
+                              src={imgUrl}
+                              alt={item.title}
+                              loading="lazy"
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="p-6">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-bluetti">
                           {VISION_PILLAR_LABELS[item.pillar] || item.pillar}
                         </span>
@@ -648,8 +661,10 @@ export default function HomePage() {
                             {item.description}
                           </p>
                         )}
+                        </div>
                       </div>
-                    ))
+                      )
+                    })
                   : PROPOSED_PILLARS.map((pillar) => (
                       <div
                         key={pillar.key}

@@ -458,11 +458,24 @@ export default function BrandPage() {
             </div>
             {visionItems.length > 0 ? (
               <div className="space-y-4">
-                {visionItems.map((item) => (
+                {visionItems.map((item) => {
+                  const imgUrl = getPublicMediaUrl(item.image_path)
+                  return (
                   <div
                     key={item.id}
-                    className="rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-xs dark:border-white/10 dark:bg-charcoal/90"
+                    className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/90 shadow-xs dark:border-white/10 dark:bg-charcoal/90"
                   >
+                    {imgUrl && (
+                      <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-obsidian">
+                        <img
+                          src={imgUrl}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-bluetti-ink dark:text-bluetti">
                         {VISION_PILLAR_LABELS[item.pillar] || item.pillar}
@@ -477,8 +490,10 @@ export default function BrandPage() {
                         {item.description}
                       </p>
                     )}
+                    </div>
                   </div>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 text-sm text-slate-600 dark:border-white/10 dark:bg-charcoal/90 dark:text-slate-400">

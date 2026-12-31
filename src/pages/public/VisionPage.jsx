@@ -3,6 +3,7 @@ import useDocumentTitle from '../../hooks/useDocumentTitle'
 import useQuery from '../../hooks/useQuery'
 import { getPublishedVisionItems } from '../../services/visionService'
 import { VISION_PILLAR_LABELS } from '../../lib/constants'
+import { getPublicMediaUrl } from '../../lib/storage'
 import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import Badge from '../../components/ui/Badge'
@@ -123,16 +124,41 @@ export default function VisionPage() {
               <Spinner label="Loading roadmap…" />
             ) : items.length > 0 ? (
               <div className="grid gap-6 md:grid-cols-2">
-                {items.map((item) => (
+                {items.map((item) => {
+                  const imgUrl = getPublicMediaUrl(item.image_path)
+                  return (
                   <article
                     key={item.id}
-                    className="rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-charcoal/90"
+                    className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/90 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-charcoal/90"
                   >
+                    {imgUrl && (
+                      <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-obsidian">
+                        <img
+                          src={imgUrl}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="p-6">
                     <div className="mb-3 flex flex-wrap items-center gap-2">
                       <Badge variant="bluetti">{VISION_PILLAR_LABELS[item.pillar] || item.pillar}</Badge>
                       {item.brand && (
-                        <Badge variant={item.brand.theme === 'corsair' ? 'corsair-light' : 'bluetti'}>
-                          {item.brand.theme === 'corsair' ? 'Corsair' : 'BLUETTI'}
+                        <Badge
+                          variant={
+                            item.brand.theme === 'corsair'
+                              ? 'corsair-light'
+                              : item.brand.theme === 'hiksemi'
+                                ? 'hiksemi'
+                                : 'bluetti'
+                          }
+                        >
+                          {item.brand.theme === 'corsair'
+                            ? 'Corsair'
+                            : item.brand.theme === 'hiksemi'
+                              ? 'Hiksemi'
+                              : 'BLUETTI'}
                         </Badge>
                       )}
                       {item.target_period && <Badge variant="neutral">{item.target_period}</Badge>}
@@ -148,8 +174,10 @@ export default function VisionPage() {
                         {item.description}
                       </p>
                     )}
+                    </div>
                   </article>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-8 text-center text-sm text-slate-600 dark:border-white/15 dark:bg-charcoal/80 dark:text-slate-400">

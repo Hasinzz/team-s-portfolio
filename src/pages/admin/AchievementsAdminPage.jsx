@@ -9,6 +9,7 @@ import {
   slugify,
   updateRecord,
 } from '../../services/adminService'
+import { getPublicMediaUrl } from '../../lib/storage'
 import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import StatusBadge from '../../components/admin/StatusBadge'
@@ -125,12 +126,15 @@ export default function AchievementsAdminPage() {
             </div>
           )}
 
-          <ImageUploader
-            label="Supporting Image"
-            folder="achievements"
-            value={editing.image_path || ''}
-            onChange={(image_path) => setEditing((prev) => ({ ...prev, image_path }))}
-          />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+            <ImageUploader
+              label="Achievement Picture"
+              folder="achievements"
+              value={editing.image_path || ''}
+              onChange={(image_path) => setEditing((prev) => ({ ...prev, image_path }))}
+              helper="Upload a photo, certificate, or event picture for this achievement (JPEG, PNG, or WebP, max 3 MB)."
+            />
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -331,9 +335,22 @@ export default function AchievementsAdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.map((item) => (
+              {items.map((item) => {
+                const thumbUrl = getPublicMediaUrl(item.image_path)
+                return (
                 <tr key={item.id} className="hover:bg-slate-50/70">
-                  <td className="px-5 py-3.5 font-semibold text-slate-900">{item.title}</td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      {thumbUrl && (
+                        <img
+                          src={thumbUrl}
+                          alt=""
+                          className="h-10 w-14 shrink-0 rounded-lg border border-slate-200 object-cover"
+                        />
+                      )}
+                      <span className="font-semibold text-slate-900">{item.title}</span>
+                    </div>
+                  </td>
                   <td className="px-5 py-3.5 text-xs text-slate-600">
                     {item.brand?.name || 'Team-Wide'}
                   </td>
@@ -351,6 +368,7 @@ export default function AchievementsAdminPage() {
                           ...item,
                           brand_id: item.brand_id || '',
                           achieved_on: item.achieved_on || '',
+                          image_path: item.image_path || '',
                         })
                       }}
                       className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
@@ -359,7 +377,8 @@ export default function AchievementsAdminPage() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>

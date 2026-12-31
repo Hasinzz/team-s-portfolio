@@ -10,6 +10,7 @@ import {
   slugify,
   updateRecord,
 } from '../../services/adminService'
+import { getPublicMediaUrl, uploadPublicMedia } from '../../lib/storage'
 import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import StatusBadge from '../../components/admin/StatusBadge'
@@ -30,6 +31,7 @@ const EMPTY = {
   external_url: '',
   partner_name: '',
   cover_image_path: '',
+  gallery_paths: [],
   is_featured: false,
   sort_order: 1,
   status: 'draft',
@@ -76,6 +78,7 @@ export default function ProjectsAdminPage() {
       external_url: editing.external_url?.trim() || null,
       partner_name: editing.partner_name?.trim() || null,
       cover_image_path: editing.cover_image_path || null,
+      gallery_paths: Array.isArray(editing.gallery_paths) ? editing.gallery_paths : [],
       is_featured: Boolean(editing.is_featured),
       sort_order: Number(editing.sort_order) || 0,
       status: editing.status,
@@ -90,6 +93,7 @@ export default function ProjectsAdminPage() {
         brand_id: saved.brand_id || '',
         start_date: saved.start_date || '',
         end_date: saved.end_date || '',
+        gallery_paths: Array.isArray(saved.gallery_paths) ? saved.gallery_paths : [],
       })
       setSaveOk('Project saved.')
       refetch()
@@ -153,14 +157,75 @@ export default function ProjectsAdminPage() {
             </div>
           )}
 
-          <ImageUploader
-            label="Cover Image"
-            folder="projects"
-            value={editing.cover_image_path || ''}
-            onChange={(cover_image_path) =>
-              setEditing((prev) => ({ ...prev, cover_image_path }))
-            }
-          />
+          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+            <ImageUploader
+              label="Initiative / Project Cover Picture"
+              folder="projects"
+              value={editing.cover_image_path || ''}
+              onChange={(cover_image_path) =>
+                setEditing((prev) => ({ ...prev, cover_image_path }))
+              }
+              helper="Main picture shown on initiative cards and project details (JPEG, PNG, or WebP, max 3 MB)."
+            />
+
+            <div className="border-t border-slate-200 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Additional Gallery Pictures (optional)
+                </label>
+                <label className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                  <span>+ Add gallery photo</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0]
+                      if (!file) return
+                      setSaveError('')
+                      try {
+                        const path = await uploadPublicMedia('projects', file)
+                        setEditing((prev) => ({
+                          ...prev,
+                          gallery_paths: [...(prev.gallery_paths || []), path],
+                        }))
+                      } catch (err) {
+                        setSaveError(err?.message || 'Gallery upload failed.')
+                      } finally {
+                        e.target.value = ''
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+              {Array.isArray(editing.gallery_paths) && editing.gallery_paths.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {editing.gallery_paths.map((path, idx) => (
+                    <div key={`${path}-${idx}`} className="relative">
+                      <img
+                        src={getPublicMediaUrl(path)}
+                        alt=""
+                        className="h-16 w-24 rounded-lg border border-slate-200 object-cover"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Remove gallery photo"
+                        onClick={() =>
+                          setEditing((prev) => ({
+                            ...prev,
+                            gallery_paths: prev.gallery_paths.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="absolute -right-1.5 -top-1.5 rounded-full bg-red-600 p-1 text-white shadow hover:bg-red-700"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -401,13 +466,26 @@ export default function ProjectsAdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {projects.map((p) => (
+              {projects.map((p) => {
+                const thumbUrl = getPublicMediaUrl(p.cover_image_path)
+                return (
                 <tr key={p.id} className="hover:bg-slate-50/70">
                   <td className="px-5 py-3.5">
-                    <p className="font-semibold text-slate-900">{p.title}</p>
-                    {p.partner_name && (
-                      <p className="text-xs text-slate-500">Partner: {p.partner_name}</p>
-                    )}
+                    <div className="flex items-center gap-3">
+                      {thumbUrl && (
+                        <img
+                          src={thumbUrl}
+                          alt=""
+                          className="h-10 w-14 shrink-0 rounded-lg border border-slate-200 object-cover"
+                        />
+                      )}
+                      <div>
+                        <p className="font-semibold text-slate-900">{p.title}</p>
+                        {p.partner_name && (
+                          <p className="text-xs text-slate-500">Partner: {p.partner_name}</p>
+                        )}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-5 py-3.5 text-xs text-slate-600">{p.brand?.name || 'Team-Wide'}</td>
                   <td className="px-5 py-3.5 text-xs capitalize text-slate-600">
@@ -427,6 +505,7 @@ export default function ProjectsAdminPage() {
                           brand_id: p.brand_id || '',
                           start_date: p.start_date || '',
                           end_date: p.end_date || '',
+                          gallery_paths: Array.isArray(p.gallery_paths) ? p.gallery_paths : [],
                         })
                       }}
                       className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
@@ -435,7 +514,8 @@ export default function ProjectsAdminPage() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>
