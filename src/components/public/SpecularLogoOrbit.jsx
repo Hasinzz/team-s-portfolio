@@ -45,8 +45,8 @@ export default function SpecularLogoOrbit({ mode = 'home', brand = 'corsair' }) 
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
-        {/* Centered / right-biased orbital system behind the brand hero */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 lg:left-[62%]">
+        {/* Right-centered orbital system framing the open right half of the brand hero */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 lg:left-[72%]">
           {/* Outer Specular Orbit Ring (rings only — no moving logo pills on brand pages) */}
           <div className="specular-orbit-ring relative h-[26rem] w-[26rem] sm:h-[34rem] sm:w-[34rem] lg:h-[40rem] lg:w-[40rem]">
             {/* Faint base orbital hairline */}
