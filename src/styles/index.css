@@ -445,3 +445,22 @@ main button.bg-hiksemi:hover,
 main a.rounded-xl.text-hiksemi-ink:hover {
   box-shadow: 0 0 20px rgba(255, 30, 45, 0.62), 0 0 36px rgba(255, 30, 45, 0.3);
 }
+
+/* Deep red neon pulse for Team Lead (Sabbir Karim) bar — faster 2.2s cadence */
+@keyframes neon-pulse-deep-red {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(153, 27, 27, 0.38), 0 0 26px rgba(185, 28, 28, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(185, 28, 28, 0.78), 0 0 46px rgba(153, 27, 27, 0.44);
+  }
+}
+
+.neon-pulse-lead {
+  animation: rgb-spin 5s linear infinite, neon-pulse-deep-red 2.2s ease-in-out infinite;
+}
+
+.neon-pulse-lead:hover {
+  box-shadow: 0 0 28px rgba(185, 28, 28, 0.85), 0 0 54px rgba(153, 27, 27, 0.5);
+}
