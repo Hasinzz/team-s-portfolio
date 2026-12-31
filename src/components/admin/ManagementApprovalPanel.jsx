@@ -96,7 +96,13 @@ export default function ManagementApprovalPanel({ entityTable, entityId, onSaved
             Management Approval Tracking (Sabbir Karim)
           </h3>
         </div>
-        {approvalRequired && <StatusBadge status={approvalStatus} />}
+        {approvalRequired ? (
+          <StatusBadge status={approvalStatus} />
+        ) : (
+          <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+            Not Required
+          </span>
+        )}
       </div>
       <p className="mt-1 text-xs text-slate-600">
         Internal record only (not shown publicly). When approval is required and pending, the
@@ -123,6 +129,7 @@ export default function ManagementApprovalPanel({ entityTable, entityId, onSaved
                 Approval Status
               </label>
               <select
+                disabled={!approvalRequired}
                 value={approvalStatus}
                 onChange={(e) => {
                   const next = e.target.value
@@ -131,7 +138,7 @@ export default function ManagementApprovalPanel({ entityTable, entityId, onSaved
                     setConfirmedOn(new Date().toISOString().slice(0, 10))
                   }
                 }}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 disabled:bg-slate-100 disabled:text-slate-400"
               >
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed (face-to-face)</option>
