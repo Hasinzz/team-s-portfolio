@@ -142,7 +142,7 @@
   position: relative;
   padding: 1.5px;
   background-origin: border-box;
-  animation: rgb-spin 7s linear infinite;
+  animation: rgb-spin 5s linear infinite;
 }
 
 .rgb-frame-team {
@@ -203,7 +203,7 @@
 
 .rgb-frame-hover:hover,
 .rgb-frame-hover:focus-within {
-  animation: rgb-spin 6s linear infinite;
+  animation: rgb-spin 4s linear infinite;
 }
 
 .rgb-frame-hover.rgb-hover-corsair:hover,
@@ -263,7 +263,7 @@
   height: 2px;
   width: 100%;
   background-size: 200% 100%;
-  animation: rgb-flow 6s linear infinite;
+  animation: rgb-flow 5s linear infinite;
 }
 
 .rgb-line-team {
