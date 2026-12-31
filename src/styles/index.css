@@ -378,21 +378,47 @@
   }
 }
 
-/* Apply smooth neon glow pulse to buttons and primary pill/CTA links */
-header button,
+/* Soft subtle neon pulse for secondary/utility buttons (navbar, footer, icon toggles) */
+@keyframes neon-pulse-subtle {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(0, 168, 255, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 8px rgba(0, 168, 255, 0.18);
+  }
+}
+
+/* Primary page CTA buttons & links */
 main button:not([aria-label="Close photo viewer"]),
-header a.rounded-xl,
 main a.rounded-xl {
   animation: neon-pulse-cyan 3s ease-in-out infinite;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-header button:hover,
 main button:not([aria-label="Close photo viewer"]):hover,
-header a.rounded-xl:hover,
 main a.rounded-xl:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 18px rgba(0, 168, 255, 0.58), 0 0 34px rgba(0, 168, 255, 0.28);
+  box-shadow: 0 0 18px rgba(0, 168, 255, 0.52), 0 0 32px rgba(0, 168, 255, 0.24);
+}
+
+/* Secondary / utility buttons in navbar and footer: gentle, understated glow */
+header button,
+header a.rounded-xl,
+footer button,
+footer a.rounded-xl,
+.nav-btn-subtle {
+  animation: neon-pulse-subtle 3.6s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+header button:hover,
+header a.rounded-xl:hover,
+footer button:hover,
+footer a.rounded-xl:hover,
+.nav-btn-subtle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(0, 168, 255, 0.26);
 }
 
 /* Brand-matched neon pulse overrides */
