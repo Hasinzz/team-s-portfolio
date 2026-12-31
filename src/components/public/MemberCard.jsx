@@ -36,7 +36,7 @@ export default function MemberCard({ member, variant = 'standard' }) {
 
   if (isLead && variant === 'lead') {
     return (
-      <RgbBorder variant="team" mode="always" rounded="rounded-2xl" className="shadow-lg">
+      <RgbBorder variant="team" mode="always" rounded="rounded-2xl" className="neon-pulse-lead">
         <Link
           to={`/team/${member.slug}`}
           className="group relative block overflow-hidden rounded-[14.5px] bg-gradient-to-br from-obsidian via-charcoal to-obsidian p-6 text-white transition-all duration-200 sm:p-8"

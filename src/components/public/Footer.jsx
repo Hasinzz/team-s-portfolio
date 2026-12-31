@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import Logo from '../ui/Logo'
 import useSiteSettings from '../../hooks/useSiteSettings'
-import { CONTACT_NAV, PUBLIC_NAV } from './navigation'
+import { BRAND_NAV, CONTACT_NAV, PUBLIC_NAV } from './navigation'
 
 export default function Footer() {
   const { settings } = useSiteSettings()
@@ -34,7 +34,7 @@ export default function Footer() {
         <div className="md:col-span-4">
           <h2 className="mb-4 text-xs font-bold uppercase tracking-wider text-slate-500">Explore</h2>
           <ul className="grid grid-cols-2 gap-2.5 text-sm">
-            {[...PUBLIC_NAV, CONTACT_NAV].map((item) => (
+            {[...PUBLIC_NAV, ...BRAND_NAV, CONTACT_NAV].map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className="transition-colors hover:text-white">
                   {item.label}

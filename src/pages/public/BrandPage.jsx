@@ -27,6 +27,7 @@ import MemberCard from '../../components/public/MemberCard'
 import ProjectCard from '../../components/public/ProjectCard'
 import AchievementCard from '../../components/public/AchievementCard'
 import BrandValueSection from '../../components/public/BrandValueSection'
+import SpecularLogoOrbit from '../../components/public/SpecularLogoOrbit'
 
 async function fetchBrandPageData(slug) {
   const [brand, allBrands] = await Promise.all([getBrandBySlug(slug), getPublishedBrands()])
@@ -157,6 +158,7 @@ export default function BrandPage() {
                 : 'glow-bluetti -right-24'
           }`}
         />
+        <SpecularLogoOrbit mode="brand" brand={theme} />
 
         <div className="container-page relative py-16 sm:py-24">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -245,47 +247,48 @@ export default function BrandPage() {
                   </a>
                 ))}
               </div>
-            </div>
 
-            {/* Framed High-End Flagship Hardware Showcase */}
-            <div className="lg:col-span-5">
-              <RgbBorder variant={theme} mode="always" rounded="rounded-3xl" className="shadow-2xl">
-                <div className="relative overflow-hidden rounded-[22.5px] bg-charcoal/95 p-6">
-                  {heroImageUrl && (
-                    <div className="mb-5 flex h-52 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-obsidian via-charcoal to-obsidian p-4">
-                      <img
-                        src={heroImageUrl}
-                        alt={`${brand.name} flagship hardware`}
-                        className="max-h-full max-w-full object-contain drop-shadow-2xl"
+              {/* Brand Footprint Summary Card — placed directly below Official Website CTA */}
+              <div className="mt-7 max-w-md">
+                <RgbBorder variant={theme} mode="always" rounded="rounded-2xl" className="shadow-xl">
+                  <div className="relative overflow-hidden rounded-[14.5px] bg-charcoal/85 px-5 py-4 backdrop-blur-md">
+                    <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                        {brandShort} Footprint
+                      </span>
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          isCorsair ? 'bg-corsair' : isHiksemi ? 'bg-hiksemi' : 'bg-bluetti'
+                        }`}
                       />
                     </div>
-                  )}
-                  <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-center">
-                    <div>
-                      <p
-                        className={`font-display text-2xl font-extrabold ${
-                          isCorsair ? 'text-corsair' : isHiksemi ? 'text-hiksemi' : 'text-bluetti'
-                        }`}
-                      >
-                        {brandMembers.length}
-                      </p>
-                      <p className="text-[11px] text-slate-400">Team S Squad</p>
-                    </div>
-                    <div>
-                      <p className="font-display text-2xl font-extrabold text-white">
-                        {principalMembers.length}
-                      </p>
-                      <p className="text-[11px] text-slate-400">Principal Reps</p>
-                    </div>
-                    <div>
-                      <p className="font-display text-2xl font-extrabold text-white">
-                        {projects.length}
-                      </p>
-                      <p className="text-[11px] text-slate-400">Initiatives</p>
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div>
+                        <p
+                          className={`font-display text-2xl font-extrabold ${
+                            isCorsair ? 'text-corsair' : isHiksemi ? 'text-hiksemi' : 'text-bluetti'
+                          }`}
+                        >
+                          {brandMembers.length}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-400">Team S Squad</p>
+                      </div>
+                      <div>
+                        <p className="font-display text-2xl font-extrabold text-white">
+                          {principalMembers.length}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-400">Principal Reps</p>
+                      </div>
+                      <div>
+                        <p className="font-display text-2xl font-extrabold text-white">
+                          {projects.length}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-400">Initiatives</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </RgbBorder>
+                </RgbBorder>
+              </div>
             </div>
           </div>
         </div>

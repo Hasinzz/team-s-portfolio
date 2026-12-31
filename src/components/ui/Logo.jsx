@@ -6,9 +6,9 @@ export default function Logo({ tone = 'dark', subtitle = true }) {
 
   return (
     <Link to="/" className="group flex items-center gap-3" aria-label="Team S home">
-      <span className="rounded-xl bg-gradient-to-br from-corsair via-slate-200 to-bluetti p-[1.5px] shadow-sm">
-        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-obsidian">
-          <span className="font-display text-lg font-extrabold text-white transition-transform group-hover:scale-105">
+      <span className="rgb-frame rgb-frame-team rounded-xl shadow-sm">
+        <span className="flex h-10 w-10 items-center justify-center rounded-[10.5px] bg-obsidian">
+          <span className="font-display text-lg font-extrabold text-white transition-transform duration-200 group-hover:scale-110">
             S
           </span>
         </span>

@@ -64,7 +64,13 @@ export default function OrgChart({ members = [] }) {
       {/* Top Tier: Division Team Lead */}
       <div className="flex w-full max-w-lg flex-col items-center gap-4">
         {leads.map((lead) => (
-          <RgbBorder key={lead.id} variant="team" mode="always" rounded="rounded-2xl" className="w-full shadow-lg">
+          <RgbBorder
+            key={lead.id}
+            variant="team"
+            mode="always"
+            rounded="rounded-2xl"
+            className="neon-pulse-lead w-full"
+          >
             <Link
               to={`/team/${lead.slug}`}
               className="group block w-full overflow-hidden rounded-[14.5px] bg-obsidian p-5 text-white transition-colors hover:bg-charcoal"

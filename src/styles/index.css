@@ -288,3 +288,361 @@
 .rgb-line-hiksemi {
   background-image: linear-gradient(90deg, #ff1e2d 0%, #dc2626 35%, #fecaca 50%, #dc2626 65%, #ff1e2d 100%);
 }
+
+/* Slow drifting aurora wash behind the frosted-glass navbar */
+@keyframes aurora-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.nav-aurora {
+  background-size: 240% 240%;
+  animation: aurora-drift 12s ease-in-out infinite alternate;
+}
+
+.nav-aurora-team {
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 230, 0, 0.13) 0%,
+    rgba(0, 168, 255, 0.16) 35%,
+    rgba(139, 92, 246, 0.14) 68%,
+    rgba(255, 30, 45, 0.13) 100%
+  );
+}
+
+.nav-aurora-corsair {
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 230, 0, 0.18) 0%,
+    rgba(245, 158, 11, 0.12) 45%,
+    rgba(255, 255, 255, 0.08) 75%,
+    rgba(255, 230, 0, 0.15) 100%
+  );
+}
+
+.nav-aurora-bluetti {
+  background-image: linear-gradient(
+    105deg,
+    rgba(0, 168, 255, 0.2) 0%,
+    rgba(37, 99, 235, 0.14) 50%,
+    rgba(186, 230, 253, 0.1) 80%,
+    rgba(0, 168, 255, 0.18) 100%
+  );
+}
+
+.nav-aurora-hiksemi {
+  background-image: linear-gradient(
+    105deg,
+    rgba(255, 30, 45, 0.2) 0%,
+    rgba(220, 38, 38, 0.14) 50%,
+    rgba(254, 202, 202, 0.08) 80%,
+    rgba(255, 30, 45, 0.18) 100%
+  );
+}
+
+/* ==========================================================================
+   Subtle Neon Glow Pulse for Public Buttons & CTA Links
+   ========================================================================== */
+
+@keyframes neon-pulse-cyan {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(0, 168, 255, 0.22), 0 0 18px rgba(0, 168, 255, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(0, 168, 255, 0.45), 0 0 28px rgba(0, 168, 255, 0.22);
+  }
+}
+
+@keyframes neon-pulse-gold {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(255, 230, 0, 0.25), 0 0 18px rgba(255, 230, 0, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 230, 0, 0.52), 0 0 30px rgba(255, 230, 0, 0.24);
+  }
+}
+
+@keyframes neon-pulse-red {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(255, 30, 45, 0.26), 0 0 18px rgba(255, 30, 45, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 30, 45, 0.55), 0 0 30px rgba(255, 30, 45, 0.26);
+  }
+}
+
+/* Soft subtle neon pulse for secondary/utility buttons (navbar, footer, icon toggles) */
+@keyframes neon-pulse-subtle {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(0, 168, 255, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 8px rgba(0, 168, 255, 0.18);
+  }
+}
+
+/* Primary page CTA buttons & links */
+main button:not([aria-label="Close photo viewer"]),
+main a.rounded-xl {
+  animation: neon-pulse-cyan 3s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+main button:not([aria-label="Close photo viewer"]):hover,
+main a.rounded-xl:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(0, 168, 255, 0.52), 0 0 32px rgba(0, 168, 255, 0.24);
+}
+
+/* Secondary / utility buttons in navbar and footer: gentle, understated glow */
+header button,
+header a.rounded-xl,
+footer button,
+footer a.rounded-xl,
+.nav-btn-subtle {
+  animation: neon-pulse-subtle 3.6s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+header button:hover,
+header a.rounded-xl:hover,
+footer button:hover,
+footer a.rounded-xl:hover,
+.nav-btn-subtle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(0, 168, 255, 0.26);
+}
+
+/* Brand-matched neon pulse overrides */
+main a.rounded-xl.bg-corsair,
+main button.bg-corsair,
+main a.rounded-xl.text-corsair {
+  animation-name: neon-pulse-gold;
+}
+
+main a.rounded-xl.bg-corsair:hover,
+main button.bg-corsair:hover,
+main a.rounded-xl.text-corsair:hover {
+  box-shadow: 0 0 20px rgba(255, 230, 0, 0.62), 0 0 36px rgba(255, 230, 0, 0.3);
+}
+
+main a.rounded-xl.bg-hiksemi,
+main button.bg-hiksemi,
+main a.rounded-xl.text-hiksemi-ink {
+  animation-name: neon-pulse-red;
+}
+
+main a.rounded-xl.bg-hiksemi:hover,
+main button.bg-hiksemi:hover,
+main a.rounded-xl.text-hiksemi-ink:hover {
+  box-shadow: 0 0 20px rgba(255, 30, 45, 0.62), 0 0 36px rgba(255, 30, 45, 0.3);
+}
+
+/* Deep red neon pulse for Team Lead (Sabbir Karim) bar — faster 2.2s cadence */
+@keyframes neon-pulse-deep-red {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(153, 27, 27, 0.38), 0 0 26px rgba(185, 28, 28, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(185, 28, 28, 0.78), 0 0 46px rgba(153, 27, 27, 0.44);
+  }
+}
+
+.neon-pulse-lead {
+  animation: rgb-spin 5s linear infinite, neon-pulse-deep-red 2.2s ease-in-out infinite;
+}
+
+.neon-pulse-lead:hover {
+  box-shadow: 0 0 28px rgba(185, 28, 28, 0.85), 0 0 54px rgba(153, 27, 27, 0.5);
+}
+
+/* ==========================================================================
+   Specular Orbit — Official Brand Logo Highlight Backdrop
+   ========================================================================== */
+
+@keyframes specular-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes specular-orbit-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes specular-sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  42% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes specular-core-breathe {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.025);
+  }
+}
+
+.specular-orbit-ring {
+  position: relative;
+  border-radius: 9999px;
+  animation: specular-orbit-cw 34s linear infinite;
+  will-change: transform;
+}
+
+.specular-orbit-ring-reverse {
+  position: relative;
+  border-radius: 9999px;
+  animation: specular-orbit-ccw 24s linear infinite;
+  will-change: transform;
+}
+
+.specular-orbit-counter {
+  animation: specular-orbit-ccw 34s linear infinite;
+  will-change: transform;
+}
+
+.specular-orbit-counter-reverse {
+  animation: specular-orbit-cw 24s linear infinite;
+  will-change: transform;
+}
+
+/* Luminous specular comet arc around the orbital track */
+.specular-arc-team {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 230, 0, 0.55) 28deg,
+    rgba(255, 255, 255, 0.85) 42deg,
+    rgba(0, 168, 255, 0.55) 68deg,
+    transparent 118deg,
+    transparent 180deg,
+    rgba(255, 30, 45, 0.5) 215deg,
+    rgba(255, 255, 255, 0.8) 232deg,
+    rgba(0, 168, 255, 0.45) 260deg,
+    transparent 310deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+}
+
+.specular-arc-corsair {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 230, 0, 0.35) 25deg,
+    rgba(255, 252, 224, 0.92) 48deg,
+    rgba(255, 230, 0, 0.65) 75deg,
+    transparent 125deg,
+    transparent 190deg,
+    rgba(245, 158, 11, 0.4) 225deg,
+    rgba(255, 255, 255, 0.8) 244deg,
+    transparent 295deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+}
+
+.specular-arc-bluetti {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(0, 168, 255, 0.38) 25deg,
+    rgba(224, 242, 254, 0.92) 48deg,
+    rgba(0, 168, 255, 0.65) 75deg,
+    transparent 125deg,
+    transparent 190deg,
+    rgba(37, 99, 235, 0.42) 225deg,
+    rgba(255, 255, 255, 0.8) 244deg,
+    transparent 295deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+}
+
+.specular-arc-hiksemi {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 30, 45, 0.38) 25deg,
+    rgba(254, 226, 226, 0.92) 48deg,
+    rgba(255, 30, 45, 0.68) 75deg,
+    transparent 125deg,
+    transparent 190deg,
+    rgba(185, 28, 28, 0.45) 225deg,
+    rgba(255, 255, 255, 0.8) 244deg,
+    transparent 295deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+}
+
+.specular-logo-pill {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+.specular-logo-pill::after {
+  content: '';
+  position: absolute;
+  inset: -20% -30%;
+  width: 46%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  animation: specular-sheen-sweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.specular-core-logo {
+  animation: specular-core-breathe 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specular-orbit-ring,
+  .specular-orbit-ring-reverse,
+  .specular-orbit-counter,
+  .specular-orbit-counter-reverse,
+  .specular-logo-pill::after,
+  .specular-core-logo {
+    animation: none !important;
+  }
+}
