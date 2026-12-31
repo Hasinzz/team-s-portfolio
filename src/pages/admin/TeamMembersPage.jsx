@@ -75,7 +75,7 @@ async function fetchMembersAndBrands() {
       orderBy: 'sort_order',
       select: `
         *,
-        brand:brands ( id, slug, name, theme ),
+        brand:brands!team_members_brand_id_fkey ( id, slug, name, theme ),
         member_brands:team_member_brands (
           is_primary,
           brand:brands ( id, slug, name, theme )

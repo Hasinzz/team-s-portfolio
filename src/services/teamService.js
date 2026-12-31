@@ -4,7 +4,7 @@ const MEMBER_WITH_BRANDS = `
   id, slug, full_name, designation, role_label, affiliation, brand_id, manager_id,
   short_intro, biography, responsibilities, skills, education, social_links,
   photo_path, sort_order, status,
-  brand:brands ( id, slug, name, theme ),
+  brand:brands!team_members_brand_id_fkey ( id, slug, name, theme ),
   member_brands:team_member_brands (
     is_primary,
     brand:brands ( id, slug, name, theme )
