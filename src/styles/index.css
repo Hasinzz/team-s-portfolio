@@ -343,3 +343,79 @@
     rgba(255, 30, 45, 0.18) 100%
   );
 }
+
+/* ==========================================================================
+   Subtle Neon Glow Pulse for Public Buttons & CTA Links
+   ========================================================================== */
+
+@keyframes neon-pulse-cyan {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(0, 168, 255, 0.22), 0 0 18px rgba(0, 168, 255, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(0, 168, 255, 0.45), 0 0 28px rgba(0, 168, 255, 0.22);
+  }
+}
+
+@keyframes neon-pulse-gold {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(255, 230, 0, 0.25), 0 0 18px rgba(255, 230, 0, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 230, 0, 0.52), 0 0 30px rgba(255, 230, 0, 0.24);
+  }
+}
+
+@keyframes neon-pulse-red {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(255, 30, 45, 0.26), 0 0 18px rgba(255, 30, 45, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 30, 45, 0.55), 0 0 30px rgba(255, 30, 45, 0.26);
+  }
+}
+
+/* Apply smooth neon glow pulse to buttons and primary pill/CTA links */
+header button,
+main button:not([aria-label="Close photo viewer"]),
+header a.rounded-xl,
+main a.rounded-xl {
+  animation: neon-pulse-cyan 3s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+header button:hover,
+main button:not([aria-label="Close photo viewer"]):hover,
+header a.rounded-xl:hover,
+main a.rounded-xl:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(0, 168, 255, 0.58), 0 0 34px rgba(0, 168, 255, 0.28);
+}
+
+/* Brand-matched neon pulse overrides */
+main a.rounded-xl.bg-corsair,
+main button.bg-corsair,
+main a.rounded-xl.text-corsair {
+  animation-name: neon-pulse-gold;
+}
+
+main a.rounded-xl.bg-corsair:hover,
+main button.bg-corsair:hover,
+main a.rounded-xl.text-corsair:hover {
+  box-shadow: 0 0 20px rgba(255, 230, 0, 0.62), 0 0 36px rgba(255, 230, 0, 0.3);
+}
+
+main a.rounded-xl.bg-hiksemi,
+main button.bg-hiksemi,
+main a.rounded-xl.text-hiksemi-ink {
+  animation-name: neon-pulse-red;
+}
+
+main a.rounded-xl.bg-hiksemi:hover,
+main button.bg-hiksemi:hover,
+main a.rounded-xl.text-hiksemi-ink:hover {
+  box-shadow: 0 0 20px rgba(255, 30, 45, 0.62), 0 0 36px rgba(255, 30, 45, 0.3);
+}
