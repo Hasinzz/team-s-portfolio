@@ -47,41 +47,15 @@ export default function SpecularLogoOrbit({ mode = 'home', brand = 'corsair' }) 
       >
         {/* Centered / right-biased orbital system behind the brand hero */}
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 lg:left-[62%]">
-          {/* Outer Specular Orbit Ring */}
+          {/* Outer Specular Orbit Ring (rings only — no moving logo pills on brand pages) */}
           <div className="specular-orbit-ring relative h-[26rem] w-[26rem] sm:h-[34rem] sm:w-[34rem] lg:h-[40rem] lg:w-[40rem]">
             {/* Faint base orbital hairline */}
             <div className="absolute inset-0 rounded-full border border-white/[0.06]" />
             {/* Moving specular comet arc */}
             <div className={`absolute inset-0 rounded-full opacity-80 ${cfg.arcClass}`} />
-
-            {/* Two opposing satellites carrying ONLY this brand's official logo */}
-            {[0, 180].map((angle, idx) => (
-              <div
-                key={angle}
-                className="absolute inset-0"
-                style={{ transform: `rotate(${angle}deg)` }}
-              >
-                <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
-                  {/* Un-rotate static angle so counter-rotation keeps the logo level */}
-                  <div style={{ transform: `rotate(${-angle}deg)` }}>
-                    <div className="specular-orbit-counter">
-                      <div
-                        className={`specular-logo-pill flex items-center justify-center rounded-2xl border px-4 py-2.5 sm:px-5 sm:py-3 ${cfg.pillBorder}`}
-                        style={{ animationDelay: `${idx * 2.4}s` }}
-                      >
-                        <img
-                          src={cfg.src}
-                          alt=""
-                          aria-hidden="true"
-                          data-no-hover-preview="true"
-                          className={`h-6 w-auto max-w-[110px] object-contain opacity-85 sm:h-7 sm:max-w-[135px] ${cfg.glowClass}`}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+            <span
+              className={`absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ${cfg.dotClass}`}
+            />
           </div>
 
           {/* Inner counter-rotating specular highlight ring */}
