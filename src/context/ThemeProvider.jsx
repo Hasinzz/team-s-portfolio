@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ThemeContext } from './themeContext'
 
+const STORAGE_KEY = 'team-s-theme-v2'
+
 function getInitialTheme() {
   try {
-    const saved = localStorage.getItem('team-s-theme')
+    const saved = localStorage.getItem(STORAGE_KEY)
     if (saved === 'dark' || saved === 'light') return saved
   } catch {
     // ignore storage errors
   }
-  return 'light'
+  return 'dark'
 }
 
 export function ThemeProvider({ children }) {
@@ -18,7 +20,7 @@ export function ThemeProvider({ children }) {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
     try {
-      localStorage.setItem('team-s-theme', theme)
+      localStorage.setItem(STORAGE_KEY, theme)
     } catch {
       // ignore storage errors
     }
