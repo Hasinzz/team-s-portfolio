@@ -178,9 +178,8 @@ export default function ApprovalsPage() {
                 </div>
 
                 <div className="mt-4 space-y-3">
-                  {sub.submission_type === 'photo' && sub.attachment_path ? (
-                    <SubmissionPhotoPreview path={sub.attachment_path} />
-                  ) : (
+                  {sub.attachment_path && <SubmissionPhotoPreview path={sub.attachment_path} />}
+                  {sub.submission_type !== 'photo' && (
                     <pre className="max-h-60 overflow-auto rounded-xl bg-slate-50 p-4 text-xs text-slate-700">
                       {JSON.stringify(sub.payload, null, 2)}
                     </pre>

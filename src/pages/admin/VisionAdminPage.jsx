@@ -4,9 +4,11 @@ import useDocumentTitle from '../../hooks/useDocumentTitle'
 import useQuery from '../../hooks/useQuery'
 import { deleteRecord, insertRecord, listAll, updateRecord } from '../../services/adminService'
 import { VISION_PILLAR_LABELS } from '../../lib/constants'
+import { getPublicMediaUrl } from '../../lib/storage'
 import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import StatusBadge from '../../components/admin/StatusBadge'
+import ImageUploader from '../../components/admin/ImageUploader'
 import ManagementApprovalPanel from '../../components/admin/ManagementApprovalPanel'
 
 const EMPTY = {
@@ -16,6 +18,7 @@ const EMPTY = {
   brand_id: '',
   target_period: '',
   progress: 'proposed',
+  image_path: '',
   sort_order: 1,
   status: 'draft',
 }
@@ -55,6 +58,7 @@ export default function VisionAdminPage() {
       brand_id: editing.brand_id || null,
       target_period: editing.target_period?.trim() || null,
       progress: editing.progress,
+      image_path: editing.image_path || null,
       sort_order: Number(editing.sort_order) || 0,
       status: editing.status,
     }
@@ -110,6 +114,16 @@ export default function VisionAdminPage() {
               {saveOk}
             </div>
           )}
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+            <ImageUploader
+              label="Vision / Objective Picture"
+              folder="vision"
+              value={editing.image_path || ''}
+              onChange={(image_path) => setEditing((prev) => ({ ...prev, image_path }))}
+              helper="Optional visual shown on the Future Vision page (JPEG, PNG, or WebP, max 3 MB)."
+            />
+          </div>
 
           <div>
             <label className="block text-xs font-semibold uppercase text-slate-600">Title *</label>
@@ -285,9 +299,22 @@ export default function VisionAdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.map((item) => (
+              {items.map((item) => {
+                const thumbUrl = getPublicMediaUrl(item.image_path)
+                return (
                 <tr key={item.id} className="hover:bg-slate-50/70">
-                  <td className="px-5 py-3.5 font-semibold text-slate-900">{item.title}</td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      {thumbUrl && (
+                        <img
+                          src={thumbUrl}
+                          alt=""
+                          className="h-10 w-14 shrink-0 rounded-lg border border-slate-200 object-cover"
+                        />
+                      )}
+                      <span className="font-semibold text-slate-900">{item.title}</span>
+                    </div>
+                  </td>
                   <td className="px-5 py-3.5 text-xs text-slate-600">
                     {VISION_PILLAR_LABELS[item.pillar] || item.pillar}
                   </td>
@@ -301,7 +328,11 @@ export default function VisionAdminPage() {
                       onClick={() => {
                         setSaveError('')
                         setSaveOk('')
-                        setEditing({ ...item, brand_id: item.brand_id || '' })
+                        setEditing({
+                          ...item,
+                          brand_id: item.brand_id || '',
+                          image_path: item.image_path || '',
+                        })
                       }}
                       className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                     >
@@ -309,7 +340,8 @@ export default function VisionAdminPage() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>
