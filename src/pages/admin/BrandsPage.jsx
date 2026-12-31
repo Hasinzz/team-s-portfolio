@@ -77,6 +77,7 @@ export default function BrandsPage() {
     setEditingBrand({
       ...b,
       key_pillars: Array.isArray(b.key_pillars) ? b.key_pillars : [],
+      value_points: Array.isArray(b.value_points) ? b.value_points : [],
       facebook: socials.facebook || '',
       instagram: socials.instagram || '',
       youtube: socials.youtube || '',
@@ -102,6 +103,7 @@ export default function BrandsPage() {
         introduction: editingBrand.introduction?.trim() || null,
         focus_statement: editingBrand.focus_statement?.trim() || null,
         key_pillars: editingBrand.key_pillars.filter((p) => p.title?.trim()),
+        value_points: (editingBrand.value_points || []).filter((v) => v.title?.trim()),
         hero_image_path: editingBrand.hero_image_path || null,
         website_url: editingBrand.website_url?.trim() || null,
         social_links,
@@ -293,6 +295,88 @@ export default function BrandsPage() {
               }
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
             />
+          </div>
+
+          {/* Brand Value Propositions (shown on public brand pages) */}
+          <div>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase text-slate-600">
+                Brand Value Propositions (shown on Brand Page)
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditingBrand((prev) => ({
+                    ...prev,
+                    value_points: [
+                      ...(prev.value_points || []),
+                      { icon: 'shield', title: '', description: '' },
+                    ],
+                  }))
+                }
+                className="text-xs font-semibold text-bluetti-ink hover:underline"
+              >
+                + Add value point
+              </button>
+            </div>
+            <div className="mt-2 space-y-2">
+              {(editingBrand.value_points || []).map((vp, idx) => (
+                <div key={idx} className="grid gap-2 sm:grid-cols-12">
+                  <select
+                    value={vp.icon || 'shield'}
+                    onChange={(e) => {
+                      const next = [...editingBrand.value_points]
+                      next[idx] = { ...next[idx], icon: e.target.value }
+                      setEditingBrand((prev) => ({ ...prev, value_points: next }))
+                    }}
+                    className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs sm:col-span-2"
+                  >
+                    <option value="shield">Shield</option>
+                    <option value="cpu">Hardware / CPU</option>
+                    <option value="zap">Power / Zap</option>
+                    <option value="award">Award</option>
+                    <option value="users">Community</option>
+                    <option value="compass">Advisory</option>
+                    <option value="layers">Ecosystem</option>
+                    <option value="headphones">Support</option>
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Value title"
+                    value={vp.title || ''}
+                    onChange={(e) => {
+                      const next = [...editingBrand.value_points]
+                      next[idx] = { ...next[idx], title: e.target.value }
+                      setEditingBrand((prev) => ({ ...prev, value_points: next }))
+                    }}
+                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs sm:col-span-4"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Description"
+                    value={vp.description || ''}
+                    onChange={(e) => {
+                      const next = [...editingBrand.value_points]
+                      next[idx] = { ...next[idx], description: e.target.value }
+                      setEditingBrand((prev) => ({ ...prev, value_points: next }))
+                    }}
+                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs sm:col-span-5"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingBrand((prev) => ({
+                        ...prev,
+                        value_points: prev.value_points.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="flex items-center justify-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50 sm:col-span-1"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Key pillars */}
@@ -614,7 +698,7 @@ export default function BrandsPage() {
         <div>
           <h1 className="font-display text-2xl font-bold text-slate-900">Brand Management</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage Corsair &amp; BLUETTI brand pages and their product portfolios.
+            Manage Corsair, BLUETTI &amp; Hiksemi brand pages, Brand Value points, and stored products.
           </p>
         </div>
         {tab === 'products' && (
@@ -641,7 +725,7 @@ export default function BrandsPage() {
       <div className="flex gap-2 border-b border-slate-200">
         {[
           { id: 'brands', label: `Brands (${brands.length})` },
-          { id: 'products', label: `Product Portfolio (${products.length})` },
+          { id: 'products', label: `Stored Products (${products.length} · hidden publicly)` },
         ].map((t) => (
           <button
             key={t.id}

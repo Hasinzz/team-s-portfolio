@@ -4,6 +4,7 @@ import {
   Award,
   CheckCircle2,
   Compass,
+  Handshake,
   Mail,
   ShieldCheck,
   Sparkles,
@@ -13,35 +14,36 @@ import useQuery from '../../hooks/useQuery'
 import useSiteSettings from '../../hooks/useSiteSettings'
 import { getPublishedBrands } from '../../services/brandService'
 import { getPublishedTeamMembers } from '../../services/teamService'
-import { getPublishedProducts } from '../../services/productService'
 import { getPublishedProjects } from '../../services/projectService'
 import { getPublishedAchievements } from '../../services/achievementService'
 import { getPublishedVisionItems } from '../../services/visionService'
 import { getPublicStats } from '../../services/statsService'
-import { VISION_PILLAR_LABELS } from '../../lib/constants'
+import { getPublicMediaUrl } from '../../lib/storage'
+import { BRAND_FALLBACK_HERO, VISION_PILLAR_LABELS } from '../../lib/constants'
 import Spinner from '../../components/ui/Spinner'
 import ErrorBanner from '../../components/ui/ErrorBanner'
 import SectionHeader from '../../components/ui/SectionHeader'
 import Badge from '../../components/ui/Badge'
+import RgbBorder, { RgbDivider } from '../../components/ui/RgbBorder'
 import OrgChart from '../../components/public/OrgChart'
 import MemberCard from '../../components/public/MemberCard'
-import ProductCard from '../../components/public/ProductCard'
 import ProjectCard from '../../components/public/ProjectCard'
 import AchievementCard from '../../components/public/AchievementCard'
 
 async function fetchHomeData() {
-  const [stats, brands, members, highlightedProducts, projects, achievements, visionItems] =
-    await Promise.all([
-      getPublicStats(),
-      getPublishedBrands(),
-      getPublishedTeamMembers(),
-      getPublishedProducts({ highlightsOnly: true }),
-      getPublishedProjects({ featuredOnly: true }),
-      getPublishedAchievements({ featuredOnly: true }),
-      getPublishedVisionItems(),
-    ])
+  const [stats, brands, allMembers, projects, achievements, visionItems] = await Promise.all([
+    getPublicStats(),
+    getPublishedBrands(),
+    getPublishedTeamMembers(),
+    getPublishedProjects({ featuredOnly: true }),
+    getPublishedAchievements({ featuredOnly: true }),
+    getPublishedVisionItems(),
+  ])
 
-  return { stats, brands, members, highlightedProducts, projects, achievements, visionItems }
+  const teamMembers = allMembers.filter((m) => m.affiliation === 'team_s')
+  const principals = allMembers.filter((m) => m.affiliation === 'principal')
+
+  return { stats, brands, teamMembers, principals, projects, achievements, visionItems }
 }
 
 const PROPOSED_PILLARS = [
@@ -67,6 +69,21 @@ const PROPOSED_PILLARS = [
   },
 ]
 
+function renderHeadline(headline) {
+  const text = headline || 'Team S — Driving Corsair, BLUETTI & Hiksemi in Bangladesh'
+  const match = text.match(/(Corsair,\s*BLUETTI\s*&\s*Hiksemi|Corsair\s*&\s*BLUETTI)/i)
+  if (!match) return text
+  const [brandSpan] = match
+  const idx = text.indexOf(brandSpan)
+  return (
+    <>
+      {text.slice(0, idx)}
+      <span className="text-dual-gradient">{brandSpan}</span>
+      {text.slice(idx + brandSpan.length)}
+    </>
+  )
+}
+
 export default function HomePage() {
   useDocumentTitle('')
   const { settings } = useSiteSettings()
@@ -78,24 +95,25 @@ export default function HomePage() {
 
   const stats = data?.stats
   const brands = data?.brands ?? []
-  const members = data?.members ?? []
-  const highlightedProducts = data?.highlightedProducts ?? []
+  const teamMembers = data?.teamMembers ?? []
+  const principals = data?.principals ?? []
   const projects = data?.projects ?? []
   const achievements = data?.achievements ?? []
   const visionItems = data?.visionItems ?? []
 
-  const teamLead = members.find((m) => !m.manager_id)
-  const teamOthers = members.filter((m) => m.manager_id)
+  const teamLead = teamMembers.find((m) => !m.manager_id)
+  const teamOthers = teamMembers.filter((m) => m.manager_id)
 
   const heroCounters = stats
     ? [
-        { value: stats.brands, label: 'Global Brands', tone: 'text-white' },
-        { value: stats.teamMembers, label: 'Team Members', tone: 'text-bluetti' },
-        { value: stats.products, label: 'Product Lineups', tone: 'text-corsair' },
+        { value: stats.brands, label: 'Global Brands', tone: 'text-white', rgb: 'team' },
+        { value: stats.teamMembers, label: 'Team S Specialists', tone: 'text-bluetti', rgb: 'bluetti' },
+        { value: stats.principals, label: 'Principal Partners', tone: 'text-corsair', rgb: 'corsair' },
         {
           value: stats.achievements > 0 ? stats.achievements : stats.projects,
           label: stats.achievements > 0 ? 'Verified Achievements' : 'Active Initiatives',
-          tone: 'text-white',
+          tone: 'text-hiksemi',
+          rgb: 'hiksemi',
         },
       ]
     : []
@@ -106,38 +124,25 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-obsidian text-white">
         <div className="pointer-events-none absolute inset-0 bg-grid" />
         <div className="glow-corsair pointer-events-none absolute -left-32 -top-32 h-[30rem] w-[30rem]" />
-        <div className="glow-bluetti pointer-events-none absolute -right-32 top-8 h-[32rem] w-[32rem]" />
+        <div className="glow-bluetti pointer-events-none absolute -right-32 top-8 h-[30rem] w-[30rem]" />
+        <div className="glow-hiksemi pointer-events-none absolute -bottom-32 left-1/2 h-[26rem] w-[26rem] -translate-x-1/2" />
 
         <div className="container-page relative py-20 sm:py-28 lg:py-32">
           <div className="mx-auto max-w-4xl text-center">
             <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-slate-200 sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-corsair" />
-              <span>{hero.eyebrow || 'Smart Technologies (BD) Ltd.'}</span>
               <span className="h-2 w-2 rounded-full bg-bluetti" />
+              <span className="h-2 w-2 rounded-full bg-hiksemi" />
+              <span>{hero.eyebrow || 'Smart Technologies (BD) Ltd.'}</span>
             </div>
 
             <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              {hero.headline ? (
-                hero.headline.includes('Corsair & BLUETTI') ? (
-                  <>
-                    {hero.headline.split('Corsair & BLUETTI')[0]}
-                    <span className="text-dual-gradient">Corsair &amp; BLUETTI</span>
-                    {hero.headline.split('Corsair & BLUETTI')[1]}
-                  </>
-                ) : (
-                  hero.headline
-                )
-              ) : (
-                <>
-                  Team S — Driving <span className="text-dual-gradient">Corsair &amp; BLUETTI</span> in
-                  Bangladesh
-                </>
-              )}
+              {renderHeadline(hero.headline)}
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
               {hero.subheadline ||
-                'End-to-end product management, market expansion, dealer enablement, and brand growth across high-performance PC hardware and portable energy storage.'}
+                'End-to-end product management, market expansion, dealer enablement, and brand growth across Corsair, BLUETTI, and Hiksemi in Bangladesh.'}
             </p>
 
             <div className="mt-10 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
@@ -152,86 +157,94 @@ export default function HomePage() {
                 to={hero.secondary_cta_to || '/brands/corsair'}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-charcoal px-7 py-3.5 font-display text-sm font-semibold text-white transition-colors hover:border-bluetti/60 hover:bg-bluetti/10 sm:w-auto sm:text-base"
               >
-                <span>{hero.secondary_cta_label || 'Explore Portfolios'}</span>
+                <span>{hero.secondary_cta_label || 'Explore Brand Portfolios'}</span>
               </Link>
             </div>
 
             {heroCounters.length > 0 && (
               <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
                 {heroCounters.map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-2xl border border-white/10 bg-charcoal/80 px-4 py-5 backdrop-blur-sm"
-                  >
-                    <p className={`font-display text-3xl font-extrabold sm:text-4xl ${item.tone}`}>
-                      {item.value}
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      {item.label}
-                    </p>
-                  </div>
+                  <RgbBorder key={item.label} variant={item.rgb} mode="always" rounded="rounded-2xl">
+                    <div className="rounded-[14.5px] bg-charcoal/95 px-4 py-5">
+                      <p className={`font-display text-3xl font-extrabold sm:text-4xl ${item.tone}`}>
+                        {item.value}
+                      </p>
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        {item.label}
+                      </p>
+                    </div>
+                  </RgbBorder>
                 ))}
               </div>
             )}
           </div>
         </div>
-        {/* Delicate dual-brand divider stripe */}
-        <div className="h-1 w-full bg-gradient-to-r from-corsair via-sky-300 to-bluetti" />
+        <RgbDivider variant="team" />
       </section>
 
       {/* 2. SHORT COMPANY / TEAM INTRODUCTION */}
-      <section className="bg-section-tint border-b border-slate-200/80 py-16 sm:py-20 dark:border-white/10 dark:bg-obsidian dark:bg-none">
+      <section className="bg-section-tint py-16 sm:py-20 dark:bg-obsidian dark:bg-none">
         <div className="container-page grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="text-xs font-bold uppercase tracking-widest text-bluetti-ink dark:text-bluetti">
               {intro.eyebrow || 'About Team S'}
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-              {intro.heading || 'Dedicated Product Management for Two Global Technology Brands'}
+              {intro.heading || 'Dedicated Product Management for Three Global Technology Brands'}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
               {intro.body ||
-                'Operating within Smart Technologies (BD) Ltd., Team S manages the Bangladesh portfolios of Corsair and BLUETTI—combining commercial strategy, channel enablement, technical product support, and localized marketing execution.'}
+                'Operating within Smart Technologies (BD) Ltd., Team S manages the Bangladesh portfolios of Corsair, BLUETTI, and Hiksemi—combining commercial strategy, channel enablement, technical product support, and localized marketing execution.'}
             </p>
           </div>
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-sky-200/80 bg-white/85 p-6 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-charcoal/90">
-              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-corsair via-sky-400 to-bluetti" />
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-obsidian text-corsair">
-                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            <RgbBorder variant="team" mode="always" rounded="rounded-2xl" className="shadow-sm">
+              <div className="rounded-[14.5px] bg-white/95 p-6 backdrop-blur-sm dark:bg-charcoal/95">
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-obsidian text-corsair">
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                      {footer.distributor_statement ||
+                        'Authorized Distributor of Corsair, BLUETTI & Hiksemi in Bangladesh'}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                      {footer.company_name || 'Smart Technologies (BD) Ltd.'} ·{' '}
+                      {footer.location || 'Dhaka, Bangladesh'}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                    {footer.distributor_statement ||
-                      'Authorized Distributor of Corsair & BLUETTI in Bangladesh'}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    {footer.company_name || 'Smart Technologies (BD) Ltd.'} ·{' '}
-                    {footer.location || 'Dhaka, Bangladesh'}
-                  </p>
+                <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-slate-200/80 pt-5 text-xs font-semibold dark:border-white/10">
+                  <Link
+                    to="/brands/corsair"
+                    className="flex items-center justify-between rounded-xl bg-obsidian px-3 py-2.5 text-corsair transition-colors hover:bg-charcoal-soft dark:border dark:border-corsair/30"
+                  >
+                    <span>Corsair</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/brands/bluetti"
+                    className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-bluetti-ink transition-colors hover:bg-sky-100 dark:border-bluetti/30 dark:bg-bluetti/15 dark:text-bluetti"
+                  >
+                    <span>BLUETTI</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/brands/hiksemi"
+                    className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-hiksemi-ink transition-colors hover:bg-red-100 dark:border-hiksemi/35 dark:bg-hiksemi/15 dark:text-hiksemi"
+                  >
+                    <span>Hiksemi</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-200/80 pt-5 text-xs font-semibold dark:border-white/10">
-                <Link
-                  to="/brands/corsair"
-                  className="flex items-center justify-between rounded-xl bg-obsidian px-4 py-3 text-corsair transition-colors hover:bg-charcoal-soft dark:border dark:border-corsair/30"
-                >
-                  <span>Corsair</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                <Link
-                  to="/brands/bluetti"
-                  className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-bluetti-ink transition-colors hover:bg-sky-100 dark:border-bluetti/30 dark:bg-bluetti/15 dark:text-bluetti dark:hover:bg-bluetti/25"
-                >
-                  <span>BLUETTI</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+            </RgbBorder>
           </div>
         </div>
       </section>
+
+      <RgbDivider variant="team" />
 
       {error && (
         <div className="container-page pt-10">
@@ -243,114 +256,157 @@ export default function HomePage() {
         <Spinner label="Loading Team S portfolio…" className="py-24" />
       ) : (
         <>
-          {/* 3. CORSAIR & BLUETTI HIGHLIGHTS */}
+          {/* 3. CORSAIR, BLUETTI & HIKSEMI BRAND ECOSYSTEMS */}
           {brands.length > 0 && (
             <section className="bg-section-soft py-16 sm:py-24 dark:bg-charcoal/40 dark:bg-none">
               <div className="container-page">
                 <SectionHeader
                   eyebrow="Brand Portfolios"
-                  title="Two Flagship Technology Ecosystems"
-                  description="Dedicated product teams driving channel expansion, technical enablement, and localized brand growth in Bangladesh."
+                  title="Three Flagship Technology Ecosystems"
+                  description="Dedicated brand stewardship driving authorized channel coverage, technical enablement, and community growth across Bangladesh."
                 />
 
-                <div className="mt-10 grid gap-8 lg:grid-cols-2">
+                <div className="mt-10 grid gap-7 lg:grid-cols-3">
                   {brands.map((brand) => {
-                    const isCorsair = brand.theme === 'corsair'
+                    const theme = brand.theme || 'team'
+                    const isCorsair = theme === 'corsair'
+                    const isHiksemi = theme === 'hiksemi'
+                    const isDarkCard = isCorsair || isHiksemi
                     const pillars = Array.isArray(brand.key_pillars) ? brand.key_pillars : []
+                    const bgPhoto =
+                      getPublicMediaUrl(brand.hero_image_path) || BRAND_FALLBACK_HERO[theme]
+
+                    const cardBg = isCorsair
+                      ? 'bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white'
+                      : isHiksemi
+                        ? 'bg-gradient-to-br from-[#1b080c] via-obsidian to-charcoal text-white'
+                        : 'bg-gradient-to-br from-white via-sky-50/75 to-white text-slate-900 dark:bg-gradient-to-br dark:from-charcoal dark:via-obsidian dark:to-charcoal dark:text-white'
 
                     return (
-                      <div
+                      <RgbBorder
                         key={brand.id}
-                        className={`relative flex flex-col justify-between overflow-hidden rounded-3xl border p-7 sm:p-9 ${
-                          isCorsair
-                            ? 'border-slate-800 bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white shadow-lg dark:border-corsair/25'
-                            : 'border-sky-200/90 bg-gradient-to-br from-white via-sky-50/70 to-white text-slate-900 shadow-sm dark:border-bluetti/25 dark:bg-gradient-to-br dark:from-charcoal dark:via-obsidian dark:to-charcoal dark:text-white'
-                        }`}
+                        variant={theme}
+                        mode="always"
+                        rounded="rounded-3xl"
+                        className="h-full shadow-lg"
                       >
                         <div
-                          className={`absolute inset-x-0 top-0 h-1.5 ${
-                            isCorsair ? 'bg-corsair' : 'bg-bluetti'
-                          }`}
-                        />
-                        <div>
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span
-                              className={`text-xs font-bold uppercase tracking-widest ${
-                                isCorsair ? 'text-corsair' : 'text-bluetti-ink dark:text-bluetti'
+                          className={`relative flex h-full flex-col justify-between overflow-hidden rounded-[22.5px] p-7 ${cardBg}`}
+                        >
+                          {/* Subtle high-end product backdrop watermark */}
+                          {bgPhoto && (
+                            <img
+                              src={bgPhoto}
+                              alt=""
+                              aria-hidden="true"
+                              loading="lazy"
+                              className={`pointer-events-none absolute -bottom-8 -right-8 h-56 w-56 object-contain transition-transform duration-500 ${
+                                isDarkCard ? 'opacity-20' : 'opacity-15 dark:opacity-20'
+                              }`}
+                            />
+                          )}
+
+                          <div className="relative">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span
+                                className={`text-[11px] font-bold uppercase tracking-widest ${
+                                  isCorsair
+                                    ? 'text-corsair'
+                                    : isHiksemi
+                                      ? 'text-hiksemi'
+                                      : 'text-bluetti-ink dark:text-bluetti'
+                                }`}
+                              >
+                                {brand.category_label}
+                              </span>
+                              <Badge
+                                variant={
+                                  isCorsair
+                                    ? 'corsair'
+                                    : isHiksemi
+                                      ? 'hiksemi-dark'
+                                      : 'bluetti'
+                                }
+                              >
+                                {isCorsair
+                                  ? 'Team Corsair'
+                                  : isHiksemi
+                                    ? 'Team Hiksemi'
+                                    : 'Team BLUETTI'}
+                              </Badge>
+                            </div>
+
+                            <h3
+                              className={`mt-3 font-display text-2xl font-extrabold ${
+                                isDarkCard ? 'text-white' : 'text-slate-900 dark:text-white'
                               }`}
                             >
-                              {brand.category_label}
-                            </span>
-                            <Badge variant={isCorsair ? 'corsair' : 'bluetti'}>
-                              {isCorsair ? 'Team Corsair' : 'Team BLUETTI'}
-                            </Badge>
-                          </div>
+                              {brand.name}
+                            </h3>
+                            <p
+                              className={`mt-3 text-sm leading-relaxed ${
+                                isDarkCard ? 'text-slate-300' : 'text-slate-600 dark:text-slate-300'
+                              }`}
+                            >
+                              {brand.introduction}
+                            </p>
 
-                          <h3
-                            className={`mt-3 font-display text-2xl font-extrabold sm:text-3xl ${
-                              isCorsair ? 'text-white' : 'text-slate-900 dark:text-white'
-                            }`}
-                          >
-                            {brand.name}
-                          </h3>
-                          <p
-                            className={`mt-3 text-sm leading-relaxed sm:text-base ${
-                              isCorsair ? 'text-slate-300' : 'text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            {brand.introduction}
-                          </p>
-
-                          {pillars.length > 0 && (
-                            <ul className="mt-6 space-y-3">
-                              {pillars.map((pillar) => (
-                                <li key={pillar.title} className="flex items-start gap-2.5 text-sm">
-                                  <CheckCircle2
-                                    className={`mt-0.5 h-4 w-4 shrink-0 ${
-                                      isCorsair ? 'text-corsair' : 'text-bluetti-ink dark:text-bluetti'
-                                    }`}
-                                    aria-hidden="true"
-                                  />
-                                  <span>
-                                    <strong
-                                      className={
-                                        isCorsair ? 'text-white' : 'text-slate-900 dark:text-white'
-                                      }
-                                    >
-                                      {pillar.title}:
-                                    </strong>{' '}
+                            {pillars.length > 0 && (
+                              <ul className="mt-5 space-y-2.5">
+                                {pillars.slice(0, 3).map((pillar) => (
+                                  <li key={pillar.title} className="flex items-start gap-2 text-xs leading-relaxed">
+                                    <CheckCircle2
+                                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                        isCorsair
+                                          ? 'text-corsair'
+                                          : isHiksemi
+                                            ? 'text-hiksemi'
+                                            : 'text-bluetti-ink dark:text-bluetti'
+                                      }`}
+                                      aria-hidden="true"
+                                    />
                                     <span
                                       className={
-                                        isCorsair ? 'text-slate-400' : 'text-slate-600 dark:text-slate-400'
+                                        isDarkCard
+                                          ? 'text-slate-300'
+                                          : 'text-slate-700 dark:text-slate-300'
                                       }
                                     >
-                                      {pillar.description}
+                                      <strong
+                                        className={
+                                          isDarkCard ? 'text-white' : 'text-slate-900 dark:text-white'
+                                        }
+                                      >
+                                        {pillar.title}
+                                      </strong>
                                     </span>
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
 
-                        <div
-                          className={`mt-8 border-t pt-6 ${
-                            isCorsair ? 'border-white/10' : 'border-sky-200/70 dark:border-white/10'
-                          }`}
-                        >
-                          <Link
-                            to={`/brands/${brand.slug}`}
-                            className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 font-display text-sm font-bold transition-colors ${
-                              isCorsair
-                                ? 'bg-corsair text-obsidian hover:bg-amber-300'
-                                : 'bg-bluetti text-obsidian hover:bg-sky-400'
+                          <div
+                            className={`relative mt-7 border-t pt-5 ${
+                              isDarkCard ? 'border-white/10' : 'border-sky-200/70 dark:border-white/10'
                             }`}
                           >
-                            <span>Explore {brand.name}</span>
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
+                            <Link
+                              to={`/brands/${brand.slug}`}
+                              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-display text-sm font-bold transition-colors ${
+                                isCorsair
+                                  ? 'bg-corsair text-obsidian hover:bg-amber-300'
+                                  : isHiksemi
+                                    ? 'bg-hiksemi text-white hover:bg-red-500'
+                                    : 'bg-bluetti text-obsidian hover:bg-sky-400'
+                              }`}
+                            >
+                              <span>Explore Brand Value</span>
+                              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            </Link>
+                          </div>
                         </div>
-                      </div>
+                      </RgbBorder>
                     )
                   })}
                 </div>
@@ -358,66 +414,33 @@ export default function HomePage() {
             </section>
           )}
 
-          {/* 4. BRAND PORTFOLIO HIGHLIGHTS (PRODUCTS) */}
-          {highlightedProducts.length > 0 && (
-            <section className="bg-section-tint border-t border-slate-200/80 py-16 sm:py-24 dark:border-white/10 dark:bg-obsidian dark:bg-none">
-              <div className="container-page">
-                <SectionHeader
-                  eyebrow="Product Highlights"
-                  title="Featured Lineup Across Both Brands"
-                  description="Core PC hardware, gaming peripherals, and portable energy storage solutions managed by Team S."
-                  action={
-                    <div className="flex flex-wrap gap-2">
-                      <Link
-                        to="/brands/corsair"
-                        className="rounded-xl border border-amber-300/80 bg-amber-50/90 px-4 py-2 text-xs font-semibold text-corsair-ink transition-colors hover:bg-amber-100 dark:border-corsair/35 dark:bg-corsair/15 dark:text-corsair dark:hover:bg-corsair/25"
-                      >
-                        All Corsair →
-                      </Link>
-                      <Link
-                        to="/brands/bluetti"
-                        className="rounded-xl border border-sky-200 bg-sky-50/90 px-4 py-2 text-xs font-semibold text-bluetti-ink transition-colors hover:bg-sky-100 dark:border-bluetti/35 dark:bg-bluetti/15 dark:text-bluetti dark:hover:bg-bluetti/25"
-                      >
-                        All BLUETTI →
-                      </Link>
-                    </div>
-                  }
-                />
+          <RgbDivider variant="team" />
 
-                <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {highlightedProducts.slice(0, 6).map((product) => (
-                    <ProductCard key={product.id} product={product} showBrand />
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* 5. ORGANIZATION CHART */}
-          {members.length > 0 && (
-            <section className="bg-section-soft border-t border-slate-200/80 py-16 sm:py-24 dark:border-white/10 dark:bg-charcoal/40 dark:bg-none">
+          {/* 4. ORGANIZATION CHART */}
+          {teamMembers.length > 0 && (
+            <section className="bg-section-tint py-16 sm:py-24 dark:bg-obsidian dark:bg-none">
               <div className="container-page">
                 <SectionHeader
                   eyebrow="Organizational Structure"
                   title="Team S Hierarchy"
-                  description="Unified division leadership overseeing dedicated Corsair and BLUETTI product management teams."
+                  description="Unified division leadership overseeing dedicated Corsair, BLUETTI, and Hiksemi product management squads."
                   align="center"
                 />
                 <div className="mt-12">
-                  <OrgChart members={members} />
+                  <OrgChart members={teamMembers} />
                 </div>
               </div>
             </section>
           )}
 
-          {/* 6. TEAM MEMBER PREVIEWS */}
-          {members.length > 0 && (
-            <section className="bg-section-tint border-t border-slate-200/80 py-16 sm:py-24 dark:border-white/10 dark:bg-obsidian dark:bg-none">
+          {/* 5. TEAM S MEMBER PREVIEWS */}
+          {teamMembers.length > 0 && (
+            <section className="bg-section-soft border-t border-slate-200/80 py-16 sm:py-24 dark:border-white/10 dark:bg-charcoal/40 dark:bg-none">
               <div className="container-page">
                 <SectionHeader
                   eyebrow="Our People"
-                  title="Meet the Team"
-                  description="Explore individual profiles, roles, and brand responsibilities across Team S."
+                  title="Meet Team S"
+                  description="Explore individual profiles, roles, and cross-brand responsibilities across Smart Technologies (BD) Ltd."
                   action={
                     <Link
                       to="/team"
@@ -441,8 +464,78 @@ export default function HomePage() {
             </section>
           )}
 
+          <RgbDivider variant="corsair" />
+
+          {/* 6. PRINCIPAL SECTION TEASER (Corsair, BLUETTI, Hiksemi) */}
+          <section className="bg-section-tint py-16 sm:py-24 dark:bg-obsidian dark:bg-none">
+            <div className="container-page">
+              <SectionHeader
+                eyebrow="Brand Principal Partners"
+                title="Principal Representatives"
+                description="Company-side brand representatives from Corsair, BLUETTI, and Hiksemi collaborating with Team S in Bangladesh."
+                action={
+                  <Link
+                    to="/principals"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-bluetti-ink hover:text-obsidian dark:text-bluetti dark:hover:text-white"
+                  >
+                    <span>All principal brands</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                }
+              />
+
+              <div className="mt-10 space-y-6">
+                {principals.length > 0 && (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {principals.map((member) => (
+                      <MemberCard key={member.id} member={member} />
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {[
+                    { name: 'BLUETTI Principal', theme: 'bluetti' },
+                    { name: 'Hiksemi Principal', theme: 'hiksemi' },
+                  ].map((item) => (
+                    <RgbBorder key={item.name} variant={item.theme} mode="hover" rounded="rounded-2xl">
+                      <div className="flex items-center justify-between gap-4 rounded-[14.5px] bg-white/90 p-5 dark:bg-charcoal/90">
+                        <div className="flex items-center gap-3">
+                          <Handshake
+                            className={`h-5 w-5 ${
+                              item.theme === 'bluetti'
+                                ? 'text-bluetti-ink dark:text-bluetti'
+                                : 'text-hiksemi-ink dark:text-hiksemi'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                              {item.name}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              Representatives to be announced
+                            </p>
+                          </div>
+                        </div>
+                        <Link
+                          to="/principals"
+                          className="text-xs font-semibold text-bluetti-ink hover:underline dark:text-bluetti"
+                        >
+                          Details →
+                        </Link>
+                      </div>
+                    </RgbBorder>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <RgbDivider variant="bluetti" />
+
           {/* 7. BRAND ACHIEVEMENT HIGHLIGHTS */}
-          <section className="bg-section-soft border-t border-slate-200/80 py-16 sm:py-20 dark:border-white/10 dark:bg-charcoal/40 dark:bg-none">
+          <section className="bg-section-soft py-16 sm:py-20 dark:bg-charcoal/40 dark:bg-none">
             <div className="container-page">
               <SectionHeader
                 eyebrow="Milestones"
@@ -511,8 +604,10 @@ export default function HomePage() {
             </section>
           )}
 
+          <RgbDivider variant="team" />
+
           {/* 9. FUTURE VISION */}
-          <section className="relative overflow-hidden border-t border-white/10 bg-obsidian py-16 text-white sm:py-24">
+          <section className="relative overflow-hidden bg-obsidian py-16 text-white sm:py-24">
             <div className="pointer-events-none absolute inset-0 bg-grid" />
             <div className="container-page relative">
               <SectionHeader
@@ -520,7 +615,7 @@ export default function HomePage() {
                 title="Future Vision & Strategic Direction"
                 description={
                   visionItems.length > 0
-                    ? 'Published objectives guiding Team S across Corsair and BLUETTI.'
+                    ? 'Published objectives guiding Team S across Corsair, BLUETTI, and Hiksemi.'
                     : 'Proposed organizational focus areas guiding our ongoing planning (subject to management confirmation).'
                 }
                 tone="dark"
@@ -576,29 +671,30 @@ export default function HomePage() {
           {/* 10. CONTACT CTA */}
           <section className="bg-section-tint py-16 sm:py-20 dark:bg-obsidian dark:bg-none">
             <div className="container-page">
-              <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl border border-sky-200/80 bg-white/90 p-8 shadow-sm backdrop-blur-sm sm:p-10 lg:flex-row lg:items-center dark:border-white/10 dark:bg-charcoal/90">
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-corsair via-sky-400 to-bluetti" />
-                <div className="max-w-2xl">
-                  <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-bluetti-ink dark:text-bluetti">
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    <span>Connect with Team S</span>
+              <RgbBorder variant="team" mode="always" rounded="rounded-3xl" className="shadow-sm">
+                <div className="flex flex-col items-start justify-between gap-6 rounded-[22.5px] bg-white/95 p-8 backdrop-blur-sm sm:p-10 lg:flex-row lg:items-center dark:bg-charcoal/95">
+                  <div className="max-w-2xl">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-bluetti-ink dark:text-bluetti">
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      <span>Connect with Team S</span>
+                    </div>
+                    <h2 className="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
+                      Interested in Corsair, BLUETTI, or Hiksemi in Bangladesh?
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+                      Reach out through our official channels at Smart Technologies (BD) Ltd. for
+                      authorized dealer, partnership, or brand inquiries.
+                    </p>
                   </div>
-                  <h2 className="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-                    Interested in Corsair or BLUETTI in Bangladesh?
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-                    Reach out through our official channels at Smart Technologies (BD) Ltd. for
-                    authorized dealer, partnership, or brand inquiries.
-                  </p>
+                  <Link
+                    to="/contact"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-obsidian px-6 py-3.5 font-display text-sm font-bold text-white transition-colors hover:bg-charcoal-soft dark:bg-bluetti dark:text-obsidian dark:hover:bg-sky-400"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <span>Contact Team S</span>
+                  </Link>
                 </div>
-                <Link
-                  to="/contact"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-obsidian px-6 py-3.5 font-display text-sm font-bold text-white transition-colors hover:bg-charcoal-soft dark:bg-bluetti dark:text-obsidian dark:hover:bg-sky-400"
-                >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>Contact Team S</span>
-                </Link>
-              </div>
+              </RgbBorder>
             </div>
           </section>
         </>

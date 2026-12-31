@@ -1,11 +1,16 @@
 const VARIANTS = {
-  corsair: 'bg-obsidian text-corsair border-corsair/40',
+  corsair: 'bg-obsidian text-corsair border-corsair/45',
   'corsair-light':
     'bg-amber-50 text-corsair-ink border-amber-300 dark:bg-corsair/15 dark:text-corsair dark:border-corsair/35',
   bluetti:
     'bg-sky-50 text-bluetti-ink border-sky-200 dark:bg-bluetti/15 dark:text-bluetti dark:border-bluetti/35',
-  'bluetti-dark': 'bg-bluetti/15 text-bluetti border-bluetti/30',
+  'bluetti-dark': 'bg-bluetti/15 text-bluetti border-bluetti/35',
+  hiksemi:
+    'bg-red-50 text-hiksemi-ink border-red-200 dark:bg-hiksemi/15 dark:text-hiksemi dark:border-hiksemi/40',
+  'hiksemi-dark': 'bg-hiksemi/15 text-red-300 border-hiksemi/45',
   lead: 'bg-slate-900 text-white border-slate-700 dark:bg-white/10 dark:border-white/20',
+  principal:
+    'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-400/35',
   neutral:
     'bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/10 dark:text-slate-300 dark:border-white/15',
   success:
