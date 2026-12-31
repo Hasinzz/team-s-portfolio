@@ -211,12 +211,12 @@ where slug in (
   'shoeb-mahmood'
 );
 
--- Link Hasin Saleh and Mahamudul Hasan Rohan to BOTH Corsair (primary) and Hiksemi
+-- Link Mainul Hasan Tuhin, Mahamudul Hasan Rohan, and Hasin Saleh to BOTH Corsair (primary) and Hiksemi
 insert into public.team_member_brands (team_member_id, brand_id, is_primary)
 select tm.id, b.id, false
 from public.team_members tm
 join public.brands b on b.slug = 'hiksemi'
-where tm.slug in ('hasin-saleh', 'mahamudul-hasan-rohan')
+where tm.slug in ('mainul-hasan-tuhin', 'hasin-saleh', 'mahamudul-hasan-rohan')
 on conflict (team_member_id, brand_id) do nothing;
 
 -- ----------------------------------------------------------------------------
