@@ -572,7 +572,7 @@ export default function TeamMembersPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="submit"
                 disabled={saving}
@@ -580,6 +580,18 @@ export default function TeamMembersPage() {
               >
                 {saving ? 'Saving…' : 'Save Profile'}
               </button>
+              {editing.status !== 'published' && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    setEditing((prev) => ({ ...prev, status: 'published' }))
+                  }}
+                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  Set to Published
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setEditing(null)}

@@ -219,6 +219,39 @@ join public.brands b on b.slug = 'hiksemi'
 where tm.slug in ('mainul-hasan-tuhin', 'hasin-saleh', 'mahamudul-hasan-rohan')
 on conflict (team_member_id, brand_id) do nothing;
 
+-- Add Syed Mahbubuz Zaman (Team BLUETTI — Senior Executive, reporting to Sabbir Karim)
+insert into public.team_members (
+  slug, full_name, designation, affiliation, brand_id, manager_id,
+  short_intro, responsibilities, sort_order, status
+)
+values (
+  'syed-mahbubuz-zaman',
+  'Syed Mahbubuz Zaman',
+  'Senior Executive',
+  'team_s',
+  (select id from public.brands where slug = 'bluetti'),
+  (select id from public.team_members where slug = 'sabbir-karim'),
+  'Senior Executive in Team BLUETTI at Smart Technologies (BD) Ltd. Detailed profile information will be updated shortly.',
+  array[]::text[],
+  7,
+  'published'
+)
+on conflict (slug) do update set
+  full_name   = excluded.full_name,
+  designation = excluded.designation,
+  affiliation = excluded.affiliation,
+  brand_id    = excluded.brand_id,
+  manager_id  = excluded.manager_id,
+  sort_order  = excluded.sort_order,
+  status      = excluded.status;
+
+insert into public.team_member_brands (team_member_id, brand_id, is_primary)
+select tm.id, b.id, true
+from public.team_members tm
+join public.brands b on b.slug = 'bluetti'
+where tm.slug = 'syed-mahbubuz-zaman'
+on conflict (team_member_id, brand_id) do update set is_primary = true;
+
 -- ----------------------------------------------------------------------------
 -- 3. PRINCIPAL REPRESENTATIVES (Corsair Principal: Faysal Khan #1, Munna #2)
 --    BLUETTI & Hiksemi Principals intentionally remain empty for now.
