@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Navbar from '../components/public/Navbar'
 import Footer from '../components/public/Footer'
+import ImageHoverPreview from '../components/public/ImageHoverPreview'
 
 export default function PublicLayout() {
   const { pathname } = useLocation()
@@ -23,6 +24,7 @@ export default function PublicLayout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
+      <ImageHoverPreview />
       <Footer />
     </div>
   )

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import {
   ArrowRight,
   Award,
   CheckCircle2,
+  ChevronDown,
   Compass,
   Handshake,
   Mail,
@@ -88,6 +90,7 @@ export default function HomePage() {
   useDocumentTitle('')
   const { settings } = useSiteSettings()
   const { data, loading, error, refetch } = useQuery(fetchHomeData, [])
+  const [openStat, setOpenStat] = useState(null)
 
   const hero = settings.hero ?? {}
   const intro = settings.intro ?? {}
@@ -106,14 +109,89 @@ export default function HomePage() {
 
   const heroCounters = stats
     ? [
-        { value: stats.brands, label: 'Global Brands', tone: 'text-white', rgb: 'team' },
-        { value: stats.teamMembers, label: 'Team S Specialists', tone: 'text-bluetti', rgb: 'bluetti' },
-        { value: stats.principals, label: 'Principal Partners', tone: 'text-corsair', rgb: 'corsair' },
         {
+          key: 'brands',
+          value: stats.brands,
+          label: 'Global Brands',
+          tone: 'text-white',
+          rgb: 'team',
+          footerTo: '/brands/corsair',
+          footerLabel: 'Explore brand pages',
+          items: brands.map((b) => ({
+            label: b.name.replace(' Bangladesh', ''),
+            sub: b.category_label,
+            to: `/brands/${b.slug}`,
+            dot:
+              b.theme === 'corsair'
+                ? 'bg-corsair'
+                : b.theme === 'hiksemi'
+                  ? 'bg-hiksemi'
+                  : 'bg-bluetti',
+          })),
+        },
+        {
+          key: 'team',
+          value: stats.teamMembers,
+          label: 'Team S Specialists',
+          tone: 'text-bluetti',
+          rgb: 'bluetti',
+          footerTo: '/team',
+          footerLabel: 'Full Team S directory',
+          items: teamMembers.map((m) => ({
+            label: m.full_name,
+            sub: m.designation,
+            to: `/team/${m.slug}`,
+            dot: !m.manager_id
+              ? 'bg-white'
+              : m.brand?.theme === 'corsair'
+                ? 'bg-corsair'
+                : m.brand?.theme === 'hiksemi'
+                  ? 'bg-hiksemi'
+                  : 'bg-bluetti',
+          })),
+        },
+        {
+          key: 'principals',
+          value: stats.principals,
+          label: 'Principal Partners',
+          tone: 'text-corsair',
+          rgb: 'corsair',
+          footerTo: '/principals',
+          footerLabel: 'All Principal brands',
+          items: principals.map((p) => ({
+            label: p.full_name,
+            sub: p.designation,
+            to: `/team/${p.slug}`,
+            dot:
+              p.brand?.theme === 'corsair'
+                ? 'bg-corsair'
+                : p.brand?.theme === 'hiksemi'
+                  ? 'bg-hiksemi'
+                  : 'bg-bluetti',
+          })),
+        },
+        {
+          key: 'initiatives',
           value: stats.achievements > 0 ? stats.achievements : stats.projects,
           label: stats.achievements > 0 ? 'Verified Achievements' : 'Active Initiatives',
           tone: 'text-hiksemi',
           rgb: 'hiksemi',
+          footerTo: stats.achievements > 0 ? '/achievements' : '/initiatives',
+          footerLabel: stats.achievements > 0 ? 'All achievements' : 'All initiatives',
+          items:
+            stats.achievements > 0
+              ? achievements.map((a) => ({
+                  label: a.title,
+                  sub: a.brand?.name || 'Team-Wide',
+                  to: '/achievements',
+                  dot: 'bg-emerald-400',
+                }))
+              : projects.map((p) => ({
+                  label: p.title,
+                  sub: p.brand?.name || 'Team S',
+                  to: `/initiatives/${p.slug}`,
+                  dot: 'bg-bluetti',
+                })),
         },
       ]
     : []
@@ -121,7 +199,7 @@ export default function HomePage() {
   return (
     <>
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-obsidian text-white">
+      <section className="relative overflow-x-clip bg-obsidian text-white">
         <div className="pointer-events-none absolute inset-0 bg-grid" />
         <div className="glow-corsair pointer-events-none absolute -left-32 -top-32 h-[30rem] w-[30rem]" />
         <div className="glow-bluetti pointer-events-none absolute -right-32 top-8 h-[30rem] w-[30rem]" />
@@ -163,18 +241,96 @@ export default function HomePage() {
 
             {heroCounters.length > 0 && (
               <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
-                {heroCounters.map((item) => (
-                  <RgbBorder key={item.label} variant={item.rgb} mode="always" rounded="rounded-2xl">
-                    <div className="rounded-[14.5px] bg-charcoal/95 px-4 py-5">
-                      <p className={`font-display text-3xl font-extrabold sm:text-4xl ${item.tone}`}>
-                        {item.value}
-                      </p>
-                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        {item.label}
-                      </p>
+                {heroCounters.map((item) => {
+                  const isOpen = openStat === item.key
+                  return (
+                    <div
+                      key={item.key}
+                      onMouseEnter={() => setOpenStat(item.key)}
+                      onMouseLeave={() => setOpenStat((cur) => (cur === item.key ? null : cur))}
+                      className={`group relative ${isOpen ? 'z-30' : 'z-10'}`}
+                    >
+                      <RgbBorder
+                        variant={item.rgb}
+                        mode="always"
+                        rounded="rounded-2xl"
+                        className="transition-transform duration-200 group-hover:-translate-y-0.5"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenStat((cur) => (cur === item.key ? null : item.key))}
+                          className="w-full cursor-pointer rounded-[14.5px] bg-charcoal/95 px-4 py-5 text-center transition-colors hover:bg-charcoal-soft/90"
+                        >
+                          <p className={`font-display text-3xl font-extrabold sm:text-4xl ${item.tone}`}>
+                            {item.value}
+                          </p>
+                          <p className="mt-1 inline-flex items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                            <span>{item.label}</span>
+                            <ChevronDown
+                              className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${
+                                isOpen ? 'rotate-180 text-white' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </p>
+                        </button>
+                      </RgbBorder>
+
+                      {/* Smooth slidable hover dropdown */}
+                      <div
+                        className={`absolute left-1/2 top-full w-60 -translate-x-1/2 pt-2.5 text-left transition-all duration-200 sm:w-64 ${
+                          isOpen
+                            ? 'pointer-events-auto translate-y-0 opacity-100'
+                            : 'pointer-events-none -translate-y-2 opacity-0'
+                        }`}
+                      >
+                        <RgbBorder variant={item.rgb} mode="always" rounded="rounded-2xl" className="shadow-2xl">
+                          <div className="max-h-72 overflow-y-auto rounded-[14.5px] bg-obsidian/95 p-2 backdrop-blur-xl">
+                            {item.items.length > 0 ? (
+                              <ul className="space-y-0.5">
+                                {item.items.map((entry) => (
+                                  <li key={`${item.key}-${entry.label}`}>
+                                    <Link
+                                      to={entry.to}
+                                      onClick={() => setOpenStat(null)}
+                                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors hover:bg-white/10"
+                                    >
+                                      <span className={`h-2 w-2 shrink-0 rounded-full ${entry.dot}`} />
+                                      <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-xs font-semibold text-white">
+                                          {entry.label}
+                                        </span>
+                                        {entry.sub && (
+                                          <span className="block truncate text-[10px] text-slate-400">
+                                            {entry.sub}
+                                          </span>
+                                        )}
+                                      </span>
+                                      <ArrowRight className="h-3 w-3 shrink-0 text-slate-500" />
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="px-3 py-2 text-xs text-slate-400">No items published yet.</p>
+                            )}
+                            <div className="mt-1 border-t border-white/10 pt-1">
+                              <Link
+                                to={item.footerTo}
+                                onClick={() => setOpenStat(null)}
+                                className="flex items-center justify-between rounded-xl px-3 py-1.5 text-[11px] font-semibold text-bluetti hover:bg-white/5"
+                              >
+                                <span>{item.footerLabel}</span>
+                                <ArrowRight className="h-3 w-3" />
+                              </Link>
+                            </div>
+                          </div>
+                        </RgbBorder>
+                      </div>
                     </div>
-                  </RgbBorder>
-                ))}
+                  )
+                })}
               </div>
             )}
           </div>
