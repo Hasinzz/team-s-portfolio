@@ -68,9 +68,17 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: 'login', element: withSuspense(<LoginPage />) },
-  { path: 'reset-password', element: withSuspense(<ResetPasswordPage />) },
-  { path: 'set-password', element: withSuspense(<SetPasswordPage />) },
+  { path: 'login', element: withSuspense(<LoginPage />), errorElement: <RouteErrorBoundary /> },
+  {
+    path: 'reset-password',
+    element: withSuspense(<ResetPasswordPage />),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: 'set-password',
+    element: withSuspense(<SetPasswordPage />),
+    errorElement: <RouteErrorBoundary />,
+  },
   {
     path: 'admin',
     element: (
