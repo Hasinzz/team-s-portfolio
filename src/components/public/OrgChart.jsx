@@ -183,7 +183,11 @@ export default function OrgChart({ members = [] }) {
                                 </p>
                                 {dual && (
                                   <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Cross-Brand (Corsair &amp; Hiksemi)
+                                    Cross-Brand (
+                                    {member.brands
+                                      .map((b) => b.name.replace(' Bangladesh', ''))
+                                      .join(' & ')}
+                                    )
                                   </span>
                                 )}
                               </div>
