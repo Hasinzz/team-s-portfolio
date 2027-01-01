@@ -151,14 +151,18 @@ export default function VisionPage() {
                               ? 'corsair-light'
                               : item.brand.theme === 'hiksemi'
                                 ? 'hiksemi'
-                                : 'bluetti'
+                                : item.brand.theme === 'idcooling'
+                                  ? 'idcooling'
+                                  : 'bluetti'
                           }
                         >
                           {item.brand.theme === 'corsair'
                             ? 'Corsair'
                             : item.brand.theme === 'hiksemi'
                               ? 'Hiksemi'
-                              : 'BLUETTI'}
+                              : item.brand.theme === 'idcooling'
+                                ? 'IDCOOLING'
+                                : 'BLUETTI'}
                         </Badge>
                       )}
                       {item.target_period && <Badge variant="neutral">{item.target_period}</Badge>}

@@ -9,6 +9,7 @@ function brandLabel(brand) {
   if (brand.theme === 'corsair') return 'Corsair'
   if (brand.theme === 'bluetti') return 'BLUETTI'
   if (brand.theme === 'hiksemi') return 'Hiksemi'
+  if (brand.theme === 'idcooling') return 'IDCOOLING'
   return brand.name
 }
 
@@ -16,6 +17,7 @@ function brandBadgeVariant(theme, onDark = false) {
   if (theme === 'corsair') return onDark ? 'corsair' : 'corsair-light'
   if (theme === 'bluetti') return onDark ? 'bluetti-dark' : 'bluetti'
   if (theme === 'hiksemi') return onDark ? 'hiksemi-dark' : 'hiksemi'
+  if (theme === 'idcooling') return onDark ? 'idcooling-dark' : 'idcooling'
   return 'neutral'
 }
 
@@ -55,6 +57,7 @@ export default function MemberCard({ member, variant = 'standard' }) {
                 <Badge variant="corsair">Corsair</Badge>
                 <Badge variant="bluetti-dark">BLUETTI</Badge>
                 <Badge variant="hiksemi-dark">Hiksemi</Badge>
+                <Badge variant="idcooling-dark">IDCOOLING</Badge>
               </div>
               <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
                 {member.full_name}

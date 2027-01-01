@@ -10,6 +10,7 @@ function getRouteVariant(pathname) {
   if (pathname.startsWith('/brands/corsair')) return 'corsair'
   if (pathname.startsWith('/brands/bluetti')) return 'bluetti'
   if (pathname.startsWith('/brands/hiksemi')) return 'hiksemi'
+  if (pathname.startsWith('/brands/idcooling')) return 'idcooling'
   return 'team'
 }
 
@@ -35,6 +36,7 @@ function getNavItemStyle(to, isActive) {
 function brandDotClass(theme) {
   if (theme === 'corsair') return 'bg-corsair'
   if (theme === 'hiksemi') return 'bg-hiksemi'
+  if (theme === 'idcooling') return 'bg-idcooling'
   return 'bg-bluetti'
 }
 
@@ -65,7 +67,9 @@ export default function Navbar() {
         ? 'nav-aurora-bluetti'
         : variant === 'hiksemi'
           ? 'nav-aurora-hiksemi'
-          : 'nav-aurora-team'
+          : variant === 'idcooling'
+            ? 'nav-aurora-idcooling'
+            : 'nav-aurora-team'
 
   const frameClass =
     variant === 'corsair'
@@ -74,7 +78,9 @@ export default function Navbar() {
         ? 'rgb-frame-bluetti'
         : variant === 'hiksemi'
           ? 'rgb-frame-hiksemi'
-          : 'rgb-frame-team'
+          : variant === 'idcooling'
+            ? 'rgb-frame-idcooling'
+            : 'rgb-frame-team'
 
   const brandsActiveStyle =
     variant === 'corsair'
@@ -83,7 +89,9 @@ export default function Navbar() {
         ? 'bg-bluetti/15 text-bluetti ring-1 ring-bluetti/45'
         : variant === 'hiksemi'
           ? 'bg-hiksemi/15 text-red-400 ring-1 ring-hiksemi/45'
-          : 'bg-white/12 text-white ring-1 ring-white/25'
+          : variant === 'idcooling'
+            ? 'bg-idcooling/15 text-orange-400 ring-1 ring-idcooling/45'
+            : 'bg-white/12 text-white ring-1 ring-white/25'
 
   const navBeforeBrands = PUBLIC_NAV.slice(0, 3) // Home, Team, Principal
   const navAfterBrands = PUBLIC_NAV.slice(3) // Achievements, Initiatives, Vision

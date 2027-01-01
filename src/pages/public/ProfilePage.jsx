@@ -34,12 +34,14 @@ function brandShortName(b) {
   if (b.theme === 'corsair') return 'Corsair'
   if (b.theme === 'bluetti') return 'BLUETTI'
   if (b.theme === 'hiksemi') return 'Hiksemi'
+  if (b.theme === 'idcooling') return 'IDCOOLING'
   return b.name
 }
 
 function darkBrandBadge(theme) {
   if (theme === 'corsair') return 'corsair'
   if (theme === 'hiksemi') return 'hiksemi-dark'
+  if (theme === 'idcooling') return 'idcooling-dark'
   return 'bluetti-dark'
 }
 
@@ -126,6 +128,9 @@ export default function ProfilePage() {
         {(isLead || brands.some((b) => b.theme === 'hiksemi')) && (
           <div className="glow-hiksemi pointer-events-none absolute -bottom-24 left-1/2 h-[22rem] w-[22rem] -translate-x-1/2" />
         )}
+        {(isLead || brands.some((b) => b.theme === 'idcooling')) && (
+          <div className="glow-idcooling pointer-events-none absolute -bottom-24 right-1/4 h-[22rem] w-[22rem]" />
+        )}
 
         <div className="container-page relative py-12 sm:py-20">
           <Link
@@ -175,6 +180,9 @@ export default function ProfilePage() {
                     </Link>
                     <Link to="/brands/hiksemi">
                       <Badge variant="hiksemi-dark">Hiksemi</Badge>
+                    </Link>
+                    <Link to="/brands/idcooling">
+                      <Badge variant="idcooling-dark">IDCOOLING</Badge>
                     </Link>
                   </>
                 )}
@@ -293,7 +301,9 @@ export default function ProfilePage() {
                             ? 'text-corsair-ink dark:text-corsair'
                             : primaryTheme === 'hiksemi'
                               ? 'text-hiksemi-ink dark:text-hiksemi'
-                              : 'text-bluetti-ink dark:text-bluetti'
+                              : primaryTheme === 'idcooling'
+                                ? 'text-idcooling-ink dark:text-idcooling'
+                                : 'text-bluetti-ink dark:text-bluetti'
                         }`}
                         aria-hidden="true"
                       />
@@ -332,7 +342,9 @@ export default function ProfilePage() {
                                 ? 'corsair-light'
                                 : proj.brand.theme === 'hiksemi'
                                   ? 'hiksemi'
-                                  : 'bluetti'
+                                  : proj.brand.theme === 'idcooling'
+                                    ? 'idcooling'
+                                    : 'bluetti'
                             }
                           >
                             {brandShortName(proj.brand)}
@@ -440,7 +452,7 @@ export default function ProfilePage() {
                   ? `${member.full_name} represents the ${brands[0] ? brandShortName(brands[0]) : 'brand'} principal side collaborating with Team S.`
                   : brands.length > 0
                     ? `${member.full_name} manages ${brands.map(brandShortName).join(' & ')} within Team S at Smart Technologies (BD) Ltd.`
-                    : `${member.full_name} leads Corsair, BLUETTI, and Hiksemi teams within Team S at Smart Technologies (BD) Ltd.`}
+                    : `${member.full_name} leads Corsair, BLUETTI, Hiksemi, and IDCOOLING teams within Team S at Smart Technologies (BD) Ltd.`}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {brands.length > 0 ? (
@@ -453,7 +465,9 @@ export default function ProfilePage() {
                           ? 'bg-obsidian text-corsair hover:bg-charcoal-soft'
                           : b.theme === 'hiksemi'
                             ? 'bg-hiksemi text-white hover:bg-red-500'
-                            : 'bg-bluetti text-obsidian hover:bg-sky-400'
+                            : b.theme === 'idcooling'
+                              ? 'bg-idcooling text-white hover:bg-orange-500'
+                              : 'bg-bluetti text-obsidian hover:bg-sky-400'
                       }`}
                     >
                       <span>{brandShortName(b)}</span>
@@ -479,6 +493,12 @@ export default function ProfilePage() {
                       className="rounded-xl bg-hiksemi px-3.5 py-2 text-xs font-bold text-white"
                     >
                       Hiksemi →
+                    </Link>
+                    <Link
+                      to="/brands/idcooling"
+                      className="rounded-xl bg-idcooling px-3.5 py-2 text-xs font-bold text-white"
+                    >
+                      IDCOOLING →
                     </Link>
                   </>
                 )}

@@ -54,7 +54,7 @@ export default function ContactPage() {
                       {contact.company_name || 'Smart Technologies (BD) Ltd.'}
                     </dd>
                     <dd className="text-slate-600 dark:text-slate-400">
-                      {contact.division || 'Team S (Corsair, BLUETTI & Hiksemi Division)'}
+                      {contact.division || 'Team S (Corsair, BLUETTI, Hiksemi & IDCOOLING Division)'}
                     </dd>
                     {footer.distributor_statement && (
                       <dd className="mt-1 text-xs font-medium text-bluetti-ink dark:text-bluetti">
@@ -187,6 +187,13 @@ export default function ContactPage() {
                     className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-hiksemi-ink hover:bg-red-100 dark:border-hiksemi/35 dark:bg-hiksemi/15 dark:text-hiksemi"
                   >
                     <span>Hiksemi</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/brands/idcooling"
+                    className="flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-idcooling-ink hover:bg-orange-100 dark:border-idcooling/35 dark:bg-idcooling/15 dark:text-idcooling"
+                  >
+                    <span>IDCOOLING</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                   <Link

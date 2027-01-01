@@ -23,12 +23,21 @@ const BRAND_LOGOS = {
     dotClass: 'bg-hiksemi shadow-[0_0_14px_rgba(255,30,45,0.9)]',
     glowClass: 'drop-shadow-[0_0_18px_rgba(255,30,45,0.5)]',
   },
+  idcooling: {
+    name: 'IDCOOLING',
+    src: '/images/logos/idcooling.svg',
+    pillBorder: 'border-idcooling/45 bg-obsidian/75 shadow-[0_0_28px_rgba(255,107,0,0.26)]',
+    arcClass: 'specular-arc-idcooling',
+    dotClass: 'bg-idcooling shadow-[0_0_14px_rgba(255,107,0,0.9)]',
+    glowClass: 'drop-shadow-[0_0_18px_rgba(255,107,0,0.52)]',
+  },
 }
 
 const HOME_SATELLITES = [
-  { key: 'corsair', angle: -30, sheenDelay: '0s' },
-  { key: 'bluetti', angle: 90, sheenDelay: '1.8s' },
-  { key: 'hiksemi', angle: 210, sheenDelay: '3.6s' },
+  { key: 'corsair', angle: -45, sheenDelay: '0s' },
+  { key: 'bluetti', angle: 45, sheenDelay: '1.4s' },
+  { key: 'hiksemi', angle: 135, sheenDelay: '2.8s' },
+  { key: 'idcooling', angle: 225, sheenDelay: '4.2s' },
 ]
 
 /**
@@ -128,13 +137,14 @@ export default function SpecularLogoOrbit({ mode = 'home', brand = 'corsair' }) 
           })}
         </div>
 
-        {/* Inner counter-rotating specular ring with tri-brand photon dots */}
+        {/* Inner counter-rotating specular ring with quad-brand photon dots */}
         <div className="specular-orbit-ring-reverse absolute left-1/2 top-1/2 h-[18rem] w-[18rem] -translate-x-1/2 -translate-y-1/2 sm:h-[27rem] sm:w-[27rem] lg:h-[33rem] lg:w-[33rem]">
           <div className="absolute inset-0 rounded-full border border-dashed border-white/[0.07]" />
           <div className="specular-arc-team absolute inset-0 rounded-full opacity-55" />
           <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-corsair shadow-[0_0_14px_rgba(255,230,0,0.9)]" />
-          <span className="absolute bottom-[14%] left-[7%] h-2 w-2 rounded-full bg-bluetti shadow-[0_0_14px_rgba(0,168,255,0.9)]" />
-          <span className="absolute bottom-[14%] right-[7%] h-2 w-2 rounded-full bg-hiksemi shadow-[0_0_14px_rgba(255,30,45,0.9)]" />
+          <span className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-bluetti shadow-[0_0_14px_rgba(0,168,255,0.9)]" />
+          <span className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-hiksemi shadow-[0_0_14px_rgba(255,30,45,0.9)]" />
+          <span className="absolute left-0 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-idcooling shadow-[0_0_14px_rgba(255,107,0,0.9)]" />
         </div>
       </div>
 

@@ -105,9 +105,11 @@ export default function AchievementCard({ achievement }) {
                     ? 'corsair-light'
                     : theme === 'hiksemi'
                       ? 'hiksemi'
-                      : theme === 'bluetti'
-                        ? 'bluetti'
-                        : 'lead'
+                      : theme === 'idcooling'
+                        ? 'idcooling'
+                        : theme === 'bluetti'
+                          ? 'bluetti'
+                          : 'lead'
                 }
               >
                 {achievement.brand
@@ -115,7 +117,9 @@ export default function AchievementCard({ achievement }) {
                     ? 'Corsair'
                     : theme === 'hiksemi'
                       ? 'Hiksemi'
-                      : 'BLUETTI'
+                      : theme === 'idcooling'
+                        ? 'IDCOOLING'
+                        : 'BLUETTI'
                   : 'Team-Wide'}
               </Badge>
               {achievement.achieved_on && (

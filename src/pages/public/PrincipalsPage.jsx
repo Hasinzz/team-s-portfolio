@@ -18,7 +18,7 @@ async function fetchPrincipalData() {
   return { brands, principals }
 }
 
-const BRAND_ORDER = ['corsair', 'bluetti', 'hiksemi']
+const BRAND_ORDER = ['corsair', 'bluetti', 'hiksemi', 'idcooling']
 
 export default function PrincipalsPage() {
   useDocumentTitle('Principal Representatives')
@@ -48,8 +48,8 @@ export default function PrincipalsPage() {
             Principal Representatives
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Dedicated representatives from our global brand principals—Corsair, BLUETTI, and
-            Hiksemi—collaborating directly with Team S at Smart Technologies (BD) Ltd. to strengthen
+            Dedicated representatives from our global brand principals—Corsair, BLUETTI, Hiksemi, and
+            IDCOOLING—collaborating directly with Team S at Smart Technologies (BD) Ltd. to strengthen
             brand strategy and local market presence.
           </p>
         </div>
@@ -70,7 +70,13 @@ export default function PrincipalsPage() {
               )
 
               const badgeVariant =
-                theme === 'corsair' ? 'corsair' : theme === 'bluetti' ? 'bluetti' : 'hiksemi'
+                theme === 'corsair'
+                  ? 'corsair'
+                  : theme === 'bluetti'
+                    ? 'bluetti'
+                    : theme === 'idcooling'
+                      ? 'idcooling'
+                      : 'hiksemi'
 
               const brandShort =
                 theme === 'corsair'
@@ -79,7 +85,9 @@ export default function PrincipalsPage() {
                     ? 'BLUETTI'
                     : theme === 'hiksemi'
                       ? 'Hiksemi'
-                      : brand.name
+                      : theme === 'idcooling'
+                        ? 'IDCOOLING'
+                        : brand.name
 
               return (
                 <RgbBorder key={brand.id} variant={theme} mode="always" rounded="rounded-3xl" className="shadow-md">

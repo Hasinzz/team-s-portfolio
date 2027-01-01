@@ -698,7 +698,7 @@ export default function BrandsPage() {
         <div>
           <h1 className="font-display text-2xl font-bold text-slate-900">Brand Management</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage Corsair, BLUETTI &amp; Hiksemi brand pages, Brand Value points, and stored products.
+            Manage Corsair, BLUETTI, Hiksemi &amp; IDCOOLING brand pages, Brand Value points, and stored products.
           </p>
         </div>
         {tab === 'products' && (

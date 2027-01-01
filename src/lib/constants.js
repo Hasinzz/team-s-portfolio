@@ -19,6 +19,7 @@ export const BRAND_THEME = {
   CORSAIR: 'corsair',
   BLUETTI: 'bluetti',
   HIKSEMI: 'hiksemi',
+  IDCOOLING: 'idcooling',
 }
 
 export const MEMBER_AFFILIATION = {
@@ -30,6 +31,7 @@ export const BRAND_FALLBACK_HERO = {
   corsair: '/images/brands/corsair-hero.webp',
   bluetti: '/images/brands/bluetti-hero.png',
   hiksemi: '/images/brands/hiksemi-hero.png',
+  idcooling: '/images/brands/idcooling-hero.jpg',
 }
 
 export const PROJECT_TYPE = {

@@ -8,6 +8,9 @@ const VARIANTS = {
   hiksemi:
     'bg-red-50 text-hiksemi-ink border-red-200 dark:bg-hiksemi/15 dark:text-hiksemi dark:border-hiksemi/40',
   'hiksemi-dark': 'bg-hiksemi/15 text-red-300 border-hiksemi/45',
+  idcooling:
+    'bg-orange-50 text-idcooling-ink border-orange-200 dark:bg-idcooling/15 dark:text-idcooling dark:border-idcooling/40',
+  'idcooling-dark': 'bg-idcooling/15 text-orange-300 border-idcooling/45',
   lead: 'bg-slate-900 text-white border-slate-700 dark:bg-white/10 dark:border-white/20',
   principal:
     'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-400/35',
