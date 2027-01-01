@@ -10,7 +10,13 @@ export default function ContactPage() {
   const { settings } = useSiteSettings()
   const contact = settings.contact ?? {}
   const footer = settings.footer ?? {}
-  const officialLinks = Array.isArray(contact.official_links) ? contact.official_links : []
+  const rawOfficialLinks = Array.isArray(contact.official_links) ? contact.official_links : []
+  const hasIdcoolingLink = rawOfficialLinks.some(
+    (l) => l.url?.toLowerCase().includes('idcooling') || l.label?.toLowerCase().includes('id-cooling') || l.label?.toLowerCase().includes('idcooling'),
+  )
+  const officialLinks = hasIdcoolingLink
+    ? rawOfficialLinks
+    : [...rawOfficialLinks, { label: 'ID-COOLING Official Website', url: 'https://www.idcooling.com/' }]
 
   return (
     <>

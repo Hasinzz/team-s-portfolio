@@ -103,7 +103,7 @@ where tm.slug in ('mainul-hasan-tuhin', 'mahamudul-hasan-rohan')
 on conflict (team_member_id, brand_id) do nothing;
 
 -- ----------------------------------------------------------------------------
--- 3. SITE SETTINGS: Update Hero Headline & Subheadline to include IDCOOLING
+-- 3. SITE SETTINGS: Update Hero, Footer & Contact Official Links for IDCOOLING
 -- ----------------------------------------------------------------------------
 update public.site_settings
 set value = jsonb_set(
@@ -116,5 +116,22 @@ set value = jsonb_set(
   '"End-to-end product management, market expansion, dealer enablement, and brand growth across Corsair, BLUETTI, Hiksemi, and IDCOOLING in Bangladesh."'::jsonb
 )
 where key = 'hero';
+
+update public.site_settings
+set value = jsonb_set(
+  value,
+  '{distributor_statement}',
+  '"Authorized Distributor of Corsair, BLUETTI, Hiksemi & IDCOOLING in Bangladesh"'::jsonb
+)
+where key = 'footer';
+
+update public.site_settings
+set value = jsonb_set(
+  value,
+  '{official_links}',
+  (coalesce(value->'official_links', '[]'::jsonb)) || '[{"label":"ID-COOLING Official Website","url":"https://www.idcooling.com/"}]'::jsonb
+)
+where key = 'contact'
+  and not (coalesce(value->'official_links', '[]'::jsonb)::text ilike '%idcooling.com%');
 
 commit;

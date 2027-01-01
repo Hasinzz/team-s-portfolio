@@ -24,8 +24,8 @@ const BRAND_LOGOS = {
     glowClass: 'drop-shadow-[0_0_18px_rgba(255,30,45,0.5)]',
   },
   idcooling: {
-    name: 'IDCOOLING',
-    src: '/images/logos/idcooling.svg',
+    name: 'ID-COOLING',
+    src: '/images/logos/idcooling-official.png?v=2',
     pillBorder: 'border-idcooling/45 bg-obsidian/75 shadow-[0_0_28px_rgba(255,107,0,0.26)]',
     arcClass: 'specular-arc-idcooling',
     dotClass: 'bg-idcooling shadow-[0_0_14px_rgba(255,107,0,0.9)]',
