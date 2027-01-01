@@ -81,24 +81,26 @@ on conflict (slug) do update set
   status          = 'published';
 
 -- ----------------------------------------------------------------------------
--- 2. MULTI-BRAND ASSIGNMENTS: Link Sabbir, Tuhin, and Rohan to IDCOOLING
+-- 2. TEAM S ASSIGNMENTS:
+--    - Sabbir Karim leads all 4 brands (manager_id IS NULL; not duplicated in brand squad)
+--    - Mainul Hasan Tuhin & Mahamudul Hasan Rohan linked to IDCOOLING in team_member_brands
 -- ----------------------------------------------------------------------------
+update public.team_members
+set
+  short_intro = 'Overall division strategy, brand partnerships, commercial targets, and cross-brand growth across Corsair, BLUETTI, Hiksemi, and IDCOOLING in Bangladesh.',
+  responsibilities = array[
+    'Overall leadership of Team S across Corsair, BLUETTI, Hiksemi, and IDCOOLING',
+    'Division strategy and international brand partnerships',
+    'Commercial direction and cross-brand market growth'
+  ]
+where slug = 'sabbir-karim';
+
 insert into public.team_member_brands (team_member_id, brand_id, is_primary)
 select tm.id, b.id, false
 from public.team_members tm
-cross join public.brands b
-where tm.slug in ('sabbir-karim', 'mainul-hasan-tuhin', 'mahamudul-hasan-rohan')
-  and b.slug = 'idcooling'
+join public.brands b on b.slug = 'idcooling'
+where tm.slug in ('mainul-hasan-tuhin', 'mahamudul-hasan-rohan')
 on conflict (team_member_id, brand_id) do nothing;
-
--- Update brand scope labels to reflect IDCOOLING responsibility
-update public.team_members
-set brand_scope_label = 'Corsair, BLUETTI, Hiksemi & IDCOOLING'
-where slug = 'sabbir-karim';
-
-update public.team_members
-set brand_scope_label = 'Corsair, Hiksemi & IDCOOLING'
-where slug in ('mainul-hasan-tuhin', 'mahamudul-hasan-rohan');
 
 -- ----------------------------------------------------------------------------
 -- 3. SITE SETTINGS: Update Hero Headline & Subheadline to include IDCOOLING
