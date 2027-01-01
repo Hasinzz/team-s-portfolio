@@ -11,6 +11,8 @@ const TONES = {
   corsair: 'bg-obsidian text-corsair border-corsair/45',
   bluetti: 'bg-sky-50 text-bluetti-ink border-bluetti/40 dark:bg-bluetti/15 dark:text-bluetti',
   hiksemi: 'bg-red-50 text-hiksemi-ink border-hiksemi/40 dark:bg-hiksemi/15 dark:text-hiksemi',
+  idcooling:
+    'bg-orange-50 text-idcooling-ink border-idcooling/40 dark:bg-idcooling/15 dark:text-idcooling',
   lead: 'bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white border-white/25',
   neutral: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/10 dark:text-slate-200 dark:border-white/15',
 }

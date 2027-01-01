@@ -3,12 +3,13 @@ import Avatar from '../ui/Avatar'
 import Badge from '../ui/Badge'
 import RgbBorder from '../ui/RgbBorder'
 
-const BRAND_ORDER = ['corsair', 'bluetti', 'hiksemi']
+const BRAND_ORDER = ['corsair', 'bluetti', 'hiksemi', 'idcooling']
 
 function groupDisplayName(brand) {
   if (brand.theme === 'corsair') return 'Team Corsair'
   if (brand.theme === 'bluetti') return 'Team BLUETTI'
   if (brand.theme === 'hiksemi') return 'Team Hiksemi'
+  if (brand.theme === 'idcooling') return 'Team IDCOOLING'
   return brand.name
 }
 
@@ -57,7 +58,13 @@ export default function OrgChart({ members = [] }) {
   })
 
   const gridCols =
-    brandGroups.length >= 3 ? 'lg:grid-cols-3' : brandGroups.length === 2 ? 'md:grid-cols-2' : 'grid-cols-1'
+    brandGroups.length >= 4
+      ? 'md:grid-cols-2 xl:grid-cols-4'
+      : brandGroups.length === 3
+        ? 'lg:grid-cols-3'
+        : brandGroups.length === 2
+          ? 'md:grid-cols-2'
+          : 'grid-cols-1'
 
   return (
     <div className="flex flex-col items-center">
@@ -81,7 +88,7 @@ export default function OrgChart({ members = [] }) {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge variant="lead">{lead.role_label || 'Team Lead'}</Badge>
                     <span className="text-[11px] font-semibold text-slate-400">
-                      Corsair · BLUETTI · Hiksemi
+                      Corsair · BLUETTI · Hiksemi · IDCOOLING
                     </span>
                   </div>
                   <p className="mt-1 font-display text-xl font-bold text-white group-hover:text-bluetti">
@@ -111,16 +118,19 @@ export default function OrgChart({ members = [] }) {
               const isCorsair = group.theme === 'corsair'
               const isBluetti = group.theme === 'bluetti'
               const isHiksemi = group.theme === 'hiksemi'
+              const isIdcooling = group.theme === 'idcooling'
 
               const panelClass = isCorsair
                 ? 'bg-obsidian text-white dark:bg-charcoal'
                 : isHiksemi
                   ? 'bg-gradient-to-br from-[#19090c] via-obsidian to-charcoal text-white'
-                  : isBluetti
-                    ? 'bg-gradient-to-br from-white via-sky-50/70 to-white text-slate-900 dark:bg-charcoal dark:bg-none dark:text-white'
-                    : 'bg-white text-slate-900 dark:bg-charcoal dark:text-white'
+                  : isIdcooling
+                    ? 'bg-gradient-to-br from-[#1c1006] via-obsidian to-charcoal text-white'
+                    : isBluetti
+                      ? 'bg-gradient-to-br from-white via-sky-50/70 to-white text-slate-900 dark:bg-charcoal dark:bg-none dark:text-white'
+                      : 'bg-white text-slate-900 dark:bg-charcoal dark:text-white'
 
-              const darkPanel = isCorsair || isHiksemi
+              const darkPanel = isCorsair || isHiksemi || isIdcooling
 
               return (
                 <div key={group.key} className="flex flex-col items-center">
@@ -137,9 +147,11 @@ export default function OrgChart({ members = [] }) {
                               ? 'text-corsair'
                               : isHiksemi
                                 ? 'text-hiksemi'
-                                : isBluetti
-                                  ? 'text-bluetti-ink dark:text-bluetti'
-                                  : 'text-slate-900 dark:text-white'
+                                : isIdcooling
+                                  ? 'text-idcooling'
+                                  : isBluetti
+                                    ? 'text-bluetti-ink dark:text-bluetti'
+                                    : 'text-slate-900 dark:text-white'
                           }`}
                         >
                           {group.name}

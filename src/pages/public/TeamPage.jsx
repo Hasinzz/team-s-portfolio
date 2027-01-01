@@ -30,6 +30,7 @@ export default function TeamPage() {
   const corsairMembers = list.filter((m) => hasBrandTheme(m, 'corsair'))
   const bluettiMembers = list.filter((m) => hasBrandTheme(m, 'bluetti'))
   const hiksemiMembers = list.filter((m) => hasBrandTheme(m, 'hiksemi'))
+  const idcoolingMembers = list.filter((m) => hasBrandTheme(m, 'idcooling'))
 
   const filterOptions = [
     { value: 'all', label: 'All Team S', count: list.length },
@@ -37,6 +38,7 @@ export default function TeamPage() {
     { value: 'corsair', label: 'Team Corsair', count: corsairMembers.length },
     { value: 'bluetti', label: 'Team BLUETTI', count: bluettiMembers.length },
     { value: 'hiksemi', label: 'Team Hiksemi', count: hiksemiMembers.length },
+    { value: 'idcooling', label: 'Team IDCOOLING', count: idcoolingMembers.length },
   ]
 
   return (
@@ -55,7 +57,7 @@ export default function TeamPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             Meet the division leadership and dedicated product management specialists driving
-            Corsair, BLUETTI, and Hiksemi across Bangladesh.
+            Corsair, BLUETTI, Hiksemi, and IDCOOLING across Bangladesh.
           </p>
         </div>
         <RgbDivider variant="team" />
@@ -201,12 +203,37 @@ export default function TeamPage() {
                   </div>
                 )}
 
+                {(filter === 'all' || filter === 'idcooling') && idcoolingMembers.length > 0 && (
+                  <div>
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="h-3 w-3 rounded-full bg-idcooling ring-2 ring-idcooling/25" />
+                        <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                          Team IDCOOLING
+                        </h3>
+                      </div>
+                      <Link
+                        to="/brands/idcooling"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-idcooling-ink hover:underline dark:text-idcooling"
+                      >
+                        <span>IDCOOLING brand page</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    </div>
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                      {idcoolingMembers.map((member) => (
+                        <MemberCard key={`idcooling-${member.id}`} member={member} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Link to Principal Representatives */}
                 <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white/90 p-6 dark:border-white/10 dark:bg-charcoal/90">
                   <div className="flex items-center gap-3">
                     <Handshake className="h-5 w-5 text-bluetti-ink dark:text-bluetti" aria-hidden="true" />
                     <p className="text-sm text-slate-700 dark:text-slate-300">
-                      Looking for brand-side Principal Representatives (Corsair, BLUETTI, Hiksemi)?
+                      Looking for brand-side Principal Representatives (Corsair, BLUETTI, Hiksemi, IDCOOLING)?
                     </p>
                   </div>
                   <Link

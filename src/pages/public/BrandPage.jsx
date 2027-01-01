@@ -112,8 +112,17 @@ export default function BrandPage() {
   const theme = brand.theme || 'team'
   const isCorsair = theme === 'corsair'
   const isHiksemi = theme === 'hiksemi'
+  const isIdcooling = theme === 'idcooling'
   const isBluetti = theme === 'bluetti'
-  const brandShort = isCorsair ? 'Corsair' : isHiksemi ? 'Hiksemi' : isBluetti ? 'BLUETTI' : brand.name
+  const brandShort = isCorsair
+    ? 'Corsair'
+    : isHiksemi
+      ? 'Hiksemi'
+      : isIdcooling
+        ? 'IDCOOLING'
+        : isBluetti
+          ? 'BLUETTI'
+          : brand.name
 
   const pillars = Array.isArray(brand.key_pillars) ? brand.key_pillars : []
   const socials = brand.social_links && typeof brand.social_links === 'object' ? brand.social_links : {}
@@ -130,7 +139,9 @@ export default function BrandPage() {
     ? 'bg-gradient-to-br from-obsidian via-[#17160f] to-obsidian'
     : isHiksemi
       ? 'bg-gradient-to-br from-[#1b080c] via-obsidian to-[#180b10]'
-      : 'bg-gradient-to-br from-obsidian via-[#0b1f3a] to-obsidian'
+      : isIdcooling
+        ? 'bg-gradient-to-br from-[#1e1005] via-obsidian to-[#1a0d06]'
+        : 'bg-gradient-to-br from-obsidian via-[#0b1f3a] to-obsidian'
 
   return (
     <>
@@ -155,7 +166,9 @@ export default function BrandPage() {
               ? 'glow-corsair -left-24'
               : isHiksemi
                 ? 'glow-hiksemi -right-24'
-                : 'glow-bluetti -right-24'
+                : isIdcooling
+                  ? 'glow-idcooling -right-24'
+                  : 'glow-bluetti -right-24'
           }`}
         />
         <SpecularLogoOrbit mode="brand" brand={theme} />
@@ -188,7 +201,13 @@ export default function BrandPage() {
               <div className="mb-4 flex flex-wrap items-center gap-2.5">
                 <Badge
                   variant={
-                    isCorsair ? 'corsair' : isHiksemi ? 'hiksemi-dark' : 'bluetti-dark'
+                    isCorsair
+                      ? 'corsair'
+                      : isHiksemi
+                        ? 'hiksemi-dark'
+                        : isIdcooling
+                          ? 'idcooling-dark'
+                          : 'bluetti-dark'
                   }
                 >
                   {brand.category_label || brandShort}
@@ -204,7 +223,13 @@ export default function BrandPage() {
               {brand.tagline && (
                 <p
                   className={`mt-3 text-lg font-medium sm:text-xl ${
-                    isCorsair ? 'text-corsair/95' : isHiksemi ? 'text-red-400' : 'text-bluetti'
+                    isCorsair
+                      ? 'text-corsair/95'
+                      : isHiksemi
+                        ? 'text-red-400'
+                        : isIdcooling
+                          ? 'text-orange-400'
+                          : 'text-bluetti'
                   }`}
                 >
                   {brand.tagline}
@@ -227,7 +252,9 @@ export default function BrandPage() {
                         ? 'bg-corsair text-obsidian hover:bg-amber-300'
                         : isHiksemi
                           ? 'bg-hiksemi text-white hover:bg-red-500'
-                          : 'bg-bluetti text-obsidian hover:bg-sky-400'
+                          : isIdcooling
+                            ? 'bg-idcooling text-white hover:bg-orange-500'
+                            : 'bg-bluetti text-obsidian hover:bg-sky-400'
                     }`}
                   >
                     <span>Official Website</span>
@@ -258,7 +285,13 @@ export default function BrandPage() {
                       </span>
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          isCorsair ? 'bg-corsair' : isHiksemi ? 'bg-hiksemi' : 'bg-bluetti'
+                          isCorsair
+                            ? 'bg-corsair'
+                            : isHiksemi
+                              ? 'bg-hiksemi'
+                              : isIdcooling
+                                ? 'bg-idcooling'
+                                : 'bg-bluetti'
                         }`}
                       />
                     </div>
@@ -266,7 +299,13 @@ export default function BrandPage() {
                       <div>
                         <p
                           className={`font-display text-2xl font-extrabold ${
-                            isCorsair ? 'text-corsair' : isHiksemi ? 'text-hiksemi' : 'text-bluetti'
+                            isCorsair
+                              ? 'text-corsair'
+                              : isHiksemi
+                                ? 'text-hiksemi'
+                                : isIdcooling
+                                  ? 'text-idcooling'
+                                  : 'text-bluetti'
                           }`}
                         >
                           {brandMembers.length}
@@ -319,7 +358,9 @@ export default function BrandPage() {
                           ? 'bg-obsidian text-corsair'
                           : isHiksemi
                             ? 'bg-red-50 text-hiksemi-ink dark:bg-hiksemi/15 dark:text-hiksemi'
-                            : 'bg-sky-50 text-bluetti-ink dark:bg-bluetti/15 dark:text-bluetti'
+                            : isIdcooling
+                              ? 'bg-orange-50 text-idcooling-ink dark:bg-idcooling/15 dark:text-idcooling'
+                              : 'bg-sky-50 text-bluetti-ink dark:bg-bluetti/15 dark:text-bluetti'
                       }`}
                     >
                       0{idx + 1}

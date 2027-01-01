@@ -3,6 +3,7 @@ export const BRAND_NAV = [
   { to: '/brands/corsair', label: 'Corsair', sub: 'PC Hardware & Gaming', theme: 'corsair' },
   { to: '/brands/bluetti', label: 'BLUETTI', sub: 'Portable Energy Storage', theme: 'bluetti' },
   { to: '/brands/hiksemi', label: 'Hiksemi', sub: 'Storage & Memory', theme: 'hiksemi' },
+  { to: '/brands/idcooling', label: 'IDCOOLING', sub: 'PC Cooling & Thermal', theme: 'idcooling' },
 ]
 
 export const PUBLIC_NAV = [

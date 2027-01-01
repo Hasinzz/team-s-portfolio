@@ -3,6 +3,7 @@ const ALWAYS_ON = {
   corsair: 'rgb-frame rgb-frame-corsair',
   bluetti: 'rgb-frame rgb-frame-bluetti',
   hiksemi: 'rgb-frame rgb-frame-hiksemi',
+  idcooling: 'rgb-frame rgb-frame-idcooling',
 }
 
 const ON_HOVER = {
@@ -10,6 +11,7 @@ const ON_HOVER = {
   corsair: 'rgb-frame-hover rgb-hover-corsair',
   bluetti: 'rgb-frame-hover rgb-hover-bluetti',
   hiksemi: 'rgb-frame-hover rgb-hover-hiksemi',
+  idcooling: 'rgb-frame-hover rgb-hover-idcooling',
 }
 
 /**
@@ -38,7 +40,9 @@ export function RgbDivider({ variant = 'team', className = '' }) {
         ? 'rgb-line-bluetti'
         : variant === 'hiksemi'
           ? 'rgb-line-hiksemi'
-          : 'rgb-line-team'
+          : variant === 'idcooling'
+            ? 'rgb-line-idcooling'
+            : 'rgb-line-team'
 
   return <div aria-hidden="true" className={`rgb-line ${lineClass} ${className}`} />
 }

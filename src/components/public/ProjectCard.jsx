@@ -29,9 +29,11 @@ export default function ProjectCard({ project }) {
             ? 'bg-corsair'
             : theme === 'hiksemi'
               ? 'bg-hiksemi'
-              : theme === 'bluetti'
-                ? 'bg-bluetti'
-                : 'bg-slate-400'
+              : theme === 'idcooling'
+                ? 'bg-idcooling'
+                : theme === 'bluetti'
+                  ? 'bg-bluetti'
+                  : 'bg-slate-400'
         }`}
       />
       <div className="flex-1">
@@ -49,10 +51,18 @@ export default function ProjectCard({ project }) {
                     ? 'corsair-light'
                     : theme === 'hiksemi'
                       ? 'hiksemi'
-                      : 'bluetti'
+                      : theme === 'idcooling'
+                        ? 'idcooling'
+                        : 'bluetti'
                 }
               >
-                {theme === 'corsair' ? 'Corsair' : theme === 'hiksemi' ? 'Hiksemi' : 'BLUETTI'}
+                {theme === 'corsair'
+                  ? 'Corsair'
+                  : theme === 'hiksemi'
+                    ? 'Hiksemi'
+                    : theme === 'idcooling'
+                      ? 'IDCOOLING'
+                      : 'BLUETTI'}
               </Badge>
             ) : (
               <Badge variant="neutral">Team S</Badge>

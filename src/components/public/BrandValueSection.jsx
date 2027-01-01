@@ -39,10 +39,20 @@ export default function BrandValueSection({ brand }) {
         ? 'bg-sky-50 text-bluetti-ink dark:bg-bluetti/15 dark:text-bluetti'
         : theme === 'hiksemi'
           ? 'bg-red-50 text-hiksemi-ink dark:bg-hiksemi/15 dark:text-hiksemi'
-          : 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-white'
+          : theme === 'idcooling'
+            ? 'bg-orange-50 text-idcooling-ink dark:bg-idcooling/15 dark:text-idcooling'
+            : 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-white'
 
   const brandShort =
-    theme === 'corsair' ? 'Corsair' : theme === 'bluetti' ? 'BLUETTI' : theme === 'hiksemi' ? 'Hiksemi' : brand.name
+    theme === 'corsair'
+      ? 'Corsair'
+      : theme === 'bluetti'
+        ? 'BLUETTI'
+        : theme === 'hiksemi'
+          ? 'Hiksemi'
+          : theme === 'idcooling'
+            ? 'IDCOOLING'
+            : brand.name
 
   return (
     <section className="bg-section-soft py-16 sm:py-24 dark:bg-charcoal/40 dark:bg-none">

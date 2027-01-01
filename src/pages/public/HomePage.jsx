@@ -73,8 +73,10 @@ const PROPOSED_PILLARS = [
 ]
 
 function renderHeadline(headline) {
-  const text = headline || 'Team S — Driving Corsair, BLUETTI & Hiksemi in Bangladesh'
-  const match = text.match(/(Corsair,\s*BLUETTI\s*&\s*Hiksemi|Corsair\s*&\s*BLUETTI)/i)
+  const text = headline || 'Team S — Driving Corsair, BLUETTI, Hiksemi & IDCOOLING in Bangladesh'
+  const match = text.match(
+    /(Corsair,\s*BLUETTI,\s*Hiksemi\s*&\s*IDCOOLING|Corsair,\s*BLUETTI\s*&\s*Hiksemi|Corsair\s*&\s*BLUETTI)/i,
+  )
   if (!match) return text
   const [brandSpan] = match
   const idx = text.indexOf(brandSpan)
@@ -127,7 +129,9 @@ export default function HomePage() {
                 ? 'bg-corsair'
                 : b.theme === 'hiksemi'
                   ? 'bg-hiksemi'
-                  : 'bg-bluetti',
+                  : b.theme === 'idcooling'
+                    ? 'bg-idcooling'
+                    : 'bg-bluetti',
           })),
         },
         {
@@ -148,7 +152,9 @@ export default function HomePage() {
                 ? 'bg-corsair'
                 : m.brand?.theme === 'hiksemi'
                   ? 'bg-hiksemi'
-                  : 'bg-bluetti',
+                  : m.brand?.theme === 'idcooling'
+                    ? 'bg-idcooling'
+                    : 'bg-bluetti',
           })),
         },
         {
@@ -168,7 +174,9 @@ export default function HomePage() {
                 ? 'bg-corsair'
                 : p.brand?.theme === 'hiksemi'
                   ? 'bg-hiksemi'
-                  : 'bg-bluetti',
+                  : p.brand?.theme === 'idcooling'
+                    ? 'bg-idcooling'
+                    : 'bg-bluetti',
           })),
         },
         {
@@ -213,6 +221,7 @@ export default function HomePage() {
               <span className="h-2 w-2 rounded-full bg-corsair" />
               <span className="h-2 w-2 rounded-full bg-bluetti" />
               <span className="h-2 w-2 rounded-full bg-hiksemi" />
+              <span className="h-2 w-2 rounded-full bg-idcooling" />
               <span>{hero.eyebrow || 'Smart Technologies (BD) Ltd.'}</span>
             </div>
 
@@ -222,7 +231,7 @@ export default function HomePage() {
 
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
               {hero.subheadline ||
-                'End-to-end product management, market expansion, dealer enablement, and brand growth across Corsair, BLUETTI, and Hiksemi in Bangladesh.'}
+                'End-to-end product management, market expansion, dealer enablement, and brand growth across Corsair, BLUETTI, Hiksemi, and IDCOOLING in Bangladesh.'}
             </p>
 
             <div className="mt-10 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
@@ -395,6 +404,13 @@ export default function HomePage() {
                     <span>Hiksemi</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
+                  <Link
+                    to="/brands/idcooling"
+                    className="flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50 px-3 py-2.5 text-idcooling-ink transition-colors hover:bg-orange-100 dark:border-idcooling/35 dark:bg-idcooling/15 dark:text-idcooling"
+                  >
+                    <span>IDCOOLING</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
             </RgbBorder>
@@ -420,16 +436,17 @@ export default function HomePage() {
               <div className="container-page">
                 <SectionHeader
                   eyebrow="Brand Portfolios"
-                  title="Three Flagship Technology Ecosystems"
+                  title="Flagship Technology Ecosystems"
                   description="Dedicated brand stewardship driving authorized channel coverage, technical enablement, and community growth across Bangladesh."
                 />
 
-                <div className="mt-10 grid gap-7 lg:grid-cols-3">
+                <div className="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-4">
                   {brands.map((brand) => {
                     const theme = brand.theme || 'team'
                     const isCorsair = theme === 'corsair'
                     const isHiksemi = theme === 'hiksemi'
-                    const isDarkCard = isCorsair || isHiksemi
+                    const isIdcooling = theme === 'idcooling'
+                    const isDarkCard = isCorsair || isHiksemi || isIdcooling
                     const pillars = Array.isArray(brand.key_pillars) ? brand.key_pillars : []
                     const bgPhoto =
                       getPublicMediaUrl(brand.hero_image_path) || BRAND_FALLBACK_HERO[theme]
@@ -438,7 +455,9 @@ export default function HomePage() {
                       ? 'bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white'
                       : isHiksemi
                         ? 'bg-gradient-to-br from-[#1b080c] via-obsidian to-charcoal text-white'
-                        : 'bg-gradient-to-br from-white via-sky-50/75 to-white text-slate-900 dark:bg-gradient-to-br dark:from-charcoal dark:via-obsidian dark:to-charcoal dark:text-white'
+                        : isIdcooling
+                          ? 'bg-gradient-to-br from-[#1e1005] via-obsidian to-charcoal text-white'
+                          : 'bg-gradient-to-br from-white via-sky-50/75 to-white text-slate-900 dark:bg-gradient-to-br dark:from-charcoal dark:via-obsidian dark:to-charcoal dark:text-white'
 
                     return (
                       <RgbBorder
@@ -472,7 +491,9 @@ export default function HomePage() {
                                     ? 'text-corsair'
                                     : isHiksemi
                                       ? 'text-hiksemi'
-                                      : 'text-bluetti-ink dark:text-bluetti'
+                                      : isIdcooling
+                                        ? 'text-idcooling'
+                                        : 'text-bluetti-ink dark:text-bluetti'
                                 }`}
                               >
                                 {brand.category_label}
@@ -483,14 +504,18 @@ export default function HomePage() {
                                     ? 'corsair'
                                     : isHiksemi
                                       ? 'hiksemi-dark'
-                                      : 'bluetti'
+                                      : isIdcooling
+                                        ? 'idcooling-dark'
+                                        : 'bluetti'
                                 }
                               >
                                 {isCorsair
                                   ? 'Team Corsair'
                                   : isHiksemi
                                     ? 'Team Hiksemi'
-                                    : 'Team BLUETTI'}
+                                    : isIdcooling
+                                      ? 'Team IDCOOLING'
+                                      : 'Team BLUETTI'}
                               </Badge>
                             </div>
 
@@ -519,7 +544,9 @@ export default function HomePage() {
                                           ? 'text-corsair'
                                           : isHiksemi
                                             ? 'text-hiksemi'
-                                            : 'text-bluetti-ink dark:text-bluetti'
+                                            : isIdcooling
+                                              ? 'text-idcooling'
+                                              : 'text-bluetti-ink dark:text-bluetti'
                                       }`}
                                       aria-hidden="true"
                                     />
@@ -556,7 +583,9 @@ export default function HomePage() {
                                   ? 'bg-corsair text-obsidian hover:bg-amber-300'
                                   : isHiksemi
                                     ? 'bg-hiksemi text-white hover:bg-red-500'
-                                    : 'bg-bluetti text-obsidian hover:bg-sky-400'
+                                    : isIdcooling
+                                      ? 'bg-idcooling text-white hover:bg-orange-500'
+                                      : 'bg-bluetti text-obsidian hover:bg-sky-400'
                               }`}
                             >
                               <span>Explore Brand Value</span>
@@ -581,7 +610,7 @@ export default function HomePage() {
                 <SectionHeader
                   eyebrow="Organizational Structure"
                   title="Team S Hierarchy"
-                  description="Unified division leadership overseeing dedicated Corsair, BLUETTI, and Hiksemi product management squads."
+                  description="Unified division leadership overseeing dedicated Corsair, BLUETTI, Hiksemi, and IDCOOLING product management squads."
                   align="center"
                 />
                 <div className="mt-12">
@@ -630,7 +659,7 @@ export default function HomePage() {
               <SectionHeader
                 eyebrow="Brand Principal Partners"
                 title="Principal Representatives"
-                description="Company-side brand representatives from Corsair, BLUETTI, and Hiksemi collaborating with Team S in Bangladesh."
+                description="Company-side brand representatives from Corsair, BLUETTI, Hiksemi, and IDCOOLING collaborating with Team S in Bangladesh."
                 action={
                   <Link
                     to="/principals"
@@ -651,10 +680,11 @@ export default function HomePage() {
                   </div>
                 )}
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-3">
                   {[
                     { name: 'BLUETTI Principal', theme: 'bluetti' },
                     { name: 'Hiksemi Principal', theme: 'hiksemi' },
+                    { name: 'IDCOOLING Principal', theme: 'idcooling' },
                   ].map((item) => (
                     <RgbBorder key={item.name} variant={item.theme} mode="hover" rounded="rounded-2xl">
                       <div className="flex items-center justify-between gap-4 rounded-[14.5px] bg-white/90 p-5 dark:bg-charcoal/90">
@@ -663,7 +693,9 @@ export default function HomePage() {
                             className={`h-5 w-5 ${
                               item.theme === 'bluetti'
                                 ? 'text-bluetti-ink dark:text-bluetti'
-                                : 'text-hiksemi-ink dark:text-hiksemi'
+                                : item.theme === 'idcooling'
+                                  ? 'text-idcooling-ink dark:text-idcooling'
+                                  : 'text-hiksemi-ink dark:text-hiksemi'
                             }`}
                             aria-hidden="true"
                           />
@@ -773,7 +805,7 @@ export default function HomePage() {
                 title="Future Vision & Strategic Direction"
                 description={
                   visionItems.length > 0
-                    ? 'Published objectives guiding Team S across Corsair, BLUETTI, and Hiksemi.'
+                    ? 'Published objectives guiding Team S across Corsair, BLUETTI, Hiksemi, and IDCOOLING.'
                     : 'Proposed organizational focus areas guiding our ongoing planning (subject to management confirmation).'
                 }
                 tone="dark"
@@ -852,7 +884,7 @@ export default function HomePage() {
                       <span>Connect with Team S</span>
                     </div>
                     <h2 className="mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-                      Interested in Corsair, BLUETTI, or Hiksemi in Bangladesh?
+                      Interested in Corsair, BLUETTI, Hiksemi, or IDCOOLING in Bangladesh?
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
                       Reach out through our official channels at Smart Technologies (BD) Ltd. for
